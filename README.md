@@ -1,5 +1,12 @@
 # judged
 
+judged oficjalnie bedzie bardziej prawnym narzedziem niz jakiejs klucze gpg i ssh to bedzie w watchdogu lepiej chyba 
+
+
+
+
+
+
 A command-line daemon that watches what a company cannot afford to miss: dates about to run out, machine evidence for
 Cyber Essentials, ISO 27001 and GDPR, what is still open before a certification audit, and changes to the official texts
 behind it. Every result is pass, warn or fail, and what cannot wait goes out as an alert. It reads and reports; it never
