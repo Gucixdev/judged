@@ -9,7 +9,7 @@ from datetime import date
 
 from . import licsources, lockfiles, vulninfo, waivers as waiv
 from .controls import M_UPDATES, Result
-from .licences import M_LICENCE, RANK, classify
+from .licences import NOBODY, M_LICENCE, RANK, classify, unapproved
 
 OSV = "https://api.osv.dev/v1/querybatch"
 
@@ -77,7 +77,8 @@ def exploited(name: str, hit: dict, aliases: dict, kev: dict | None, limit: int)
 
 
 def project(root: str, deny: list, max_lookups: int = 300, post=post_json, get=get_json, waived: list | None = None, max_vuln_details: int = 40,
-            today: date | None = None, seen: set | None = None, kev: dict | None = None, epss: dict | None = None) -> list:
+            today: date | None = None, seen: set | None = None, kev: dict | None = None, epss: dict | None = None,
+            spdx: dict | None = None, reviewed: frozenset = frozenset()) -> list:
     name = Path(root).expanduser().name
     files = lockfiles.find(root)
     if not files:
@@ -116,7 +117,7 @@ def project(root: str, deny: list, max_lookups: int = 300, post=post_json, get=g
         out.append(exploited(name, every, aliases, kev, max_vuln_details))
     except OSError as e:
         out.append(Result(f"deps.{name}.vulns", f"{name} known vulnerabilities", "unknown", f"OSV not reachable: {e}", M_UPDATES))
-    by, denied, skipped = {}, [], 0
+    by, denied, odd, skipped = {}, [], [], 0
     known = licsources.covered()
     todo = [p for p in pkgs if p[0] in known]
     for p in todo[:max_lookups]:
@@ -126,6 +127,8 @@ def project(root: str, deny: list, max_lookups: int = 300, post=post_json, get=g
             lic = None
         cls, label = classify(lic or "")
         by.setdefault(cls, []).append(f"{p[1]} ({label})")
+        if cls in ("permissive", "weak-copyleft") and p[1].lower() not in reviewed and (i := unapproved(lic or "", spdx or {})):
+            odd.append(f"{p[1]} ({i})")
         if label in deny:
             denied.append(f"{p[1]} ({label})")
     skipped = len(todo) - min(len(todo), max_lookups)
@@ -133,7 +136,8 @@ def project(root: str, deny: list, max_lookups: int = 300, post=post_json, get=g
     notes = ([f"{skipped} not looked up (max_lookups)"] if skipped else []) + \
             ([f"{len(pkgs) - len(todo)} in ecosystems no licence source covers"] if len(pkgs) > len(todo) else [])
     flagged = by.get("restricted", []) + by.get("strong-copyleft", []) + by.get("unknown", [])
-    st = "fail" if denied else ("warn" if flagged or notes else "pass")
-    ev = (f"denied: {', '.join(denied[:5])}. " if denied else "") + (f"review: {', '.join(flagged[:5])}. " if flagged else "") + summary
+    st = "fail" if denied else ("warn" if flagged or odd or notes else "pass")
+    ev = (f"denied: {', '.join(denied[:5])}. " if denied else "") + (f"review: {', '.join(flagged[:5])}. " if flagged else "") + \
+         (f"{NOBODY}: {', '.join(odd[:5])}. " if odd else "") + summary
     out.append(Result(f"deps.{name}.licences", f"{name} dependency licences", st, "; ".join([ev] + notes), M_LICENCE))
     return out

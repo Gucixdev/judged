@@ -229,6 +229,13 @@ have) and writes the highest probability of a package's CVEs next to its severit
 likelier one is listed first. It changes no status: no threshold here would be anything but a guess. The CISA list stays the one that
 turns a known exploited vulnerability into a `fail`. Leave it out with `feeds skip=epss`.
 
+## Licences nobody approved
+
+With `feeds` on, judged downloads the SPDX licence list. A dependency or installed package whose licence expression binds you to an id
+that is neither OSI approved nor FSF free (`CC-BY-3.0`, many one-off variants) is listed for a person to read: `warn`. The list names no
+licence families, so permissive, copyleft and restricted still come from judged's own table. A package you have read and name in
+`licences reviewed_packages=` is not listed again. Leave it out with `feeds skip=spdx`.
+
 ## Watching the official texts
 
 judged cannot turn a law or a scheme document into checks, and does not pretend to. It watches where they are published and says when

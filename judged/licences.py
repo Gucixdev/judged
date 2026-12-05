@@ -16,6 +16,9 @@ KEYWORDS = [   # first match wins: restricted terms beat any family name in the 
     (r"no-?deriv|(?<![a-z0-9])nd(?![a-z0-9])", "restricted", "no-derivatives"),
     (r"\bbusl|business source", "restricted", "BUSL"), (r"elastic", "restricted", "Elastic"),
     (r"commons clause", "restricted", "Commons-Clause"), (r"proprietary|all rights reserved", "restricted", "proprietary"),
+    (r"(?<![a-z-])fsl-|functional source", "restricted", "FSL"),
+    (r"no[- ]military|no[- ]nuclear[- ]licen[cs]e", "restricted", "field-of-use"),
+    (r"bsd[- ]protection", "unknown", "BSD-Protection"),
     (r"\bagpl|affero", "strong-copyleft", "AGPL"), (r"\bsspl\b", "strong-copyleft", "SSPL"),
     (r"\blgpl|lesser general|\blgplr", "weak-copyleft", "LGPL"), (r"\bgpl|general public", "strong-copyleft", "GPL"),
     (r"\bgfdl|free documentation", "strong-copyleft", "GFDL"), (r"\beupl|european union public", "strong-copyleft", "EUPL"),
@@ -44,7 +47,7 @@ def _atom(text: str) -> tuple:
     return "unknown", text.strip()[:40]
 
 
-def _parse(tokens: list, pos: int, depth: int) -> tuple:
+def _parse(tokens: list, pos: int, depth: int, atom) -> tuple:
     """SPDX grammar: or := and (OR and)* ; and := atom (AND atom)* ; atom := '(' or ')' | id [WITH exception]. AND binds tighter."""
     if depth > MAX_DEPTH:
         raise ValueError("too deep")
@@ -56,14 +59,14 @@ def _parse(tokens: list, pos: int, depth: int) -> tuple:
                 raise ValueError("expression ends early")
             tok = tokens[pos]
             if tok == "(":
-                got, pos = _parse(tokens, pos + 1, depth + 1)
+                got, pos = _parse(tokens, pos + 1, depth + 1, atom)
                 if pos >= len(tokens) or tokens[pos] != ")":
                     raise ValueError("unclosed (")
                 pos += 1
             elif tok in (")",) or tok.upper() in ("AND", "OR", "WITH"):
                 raise ValueError("operator where an id was expected")
             else:
-                got, pos = _atom(tok), pos + 1
+                got, pos = atom(tok), pos + 1
                 if pos < len(tokens) and tokens[pos].upper() == "WITH":
                     if pos + 1 >= len(tokens):
                         raise ValueError("WITH without an exception")
@@ -85,11 +88,11 @@ def _parse(tokens: list, pos: int, depth: int) -> tuple:
         return min(alts, key=lambda g: RANK[g[0]]), pos
 
 
-def _spdx(t: str):
+def _spdx(t: str, atom=_atom):
     """Parse an SPDX expression, or None when the text is not one (a licence name in words, unbalanced brackets)."""
     tokens = re.findall(r"\(|\)|[^\s()]+", t)
     try:
-        got, pos = _parse(tokens, 0, 0)
+        got, pos = _parse(tokens, 0, 0, atom)
     except ValueError:
         return None
     return got if pos == len(tokens) else None
@@ -112,6 +115,16 @@ def classify(text: str) -> tuple:
     return _atom(t)
 
 
+def unapproved(text: str, listed: dict) -> str | None:
+    """The id in an SPDX expression that binds you and that is on the SPDX list as neither OSI approved nor FSF free.
+    None when there is none: an approved choice after OR, an id the list does not know, or text that is no expression."""
+    got = _spdx((text or "").strip()[:MAX_TEXT], lambda tok: ("unknown" if listed.get(tok.rstrip("+").lower()) is False else "permissive", tok))
+    return got[1].split(" WITH ")[0] if got and got[0] == "unknown" else None
+
+
+NOBODY = "neither OSI approved nor FSF free"
+
+
 def dist_licence(d) -> str:
     md = d.metadata
     expr = md.get("License-Expression")
@@ -124,7 +137,7 @@ def dist_licence(d) -> str:
     return " OR ".join(cl)
 
 
-def env_check(site: str, deny: list, allow_packages: list) -> Result:
+def env_check(site: str, deny: list, allow_packages: list, spdx: dict | None = None) -> Result:
     """site-packages (or any dir of *.dist-info). `deny` = labels such as ["AGPL", "GPL"]; `allow_packages` = reviewed exceptions."""
     name = Path(site).parent.parent.parent.name if "site-packages" in site else Path(site).name
     rid = f"licences.{name.lstrip('.')}"
@@ -132,12 +145,15 @@ def env_check(site: str, deny: list, allow_packages: list) -> Result:
         dists = list(metadata.distributions(path=[str(Path(site).expanduser())]))
     except OSError as e:
         return Result(rid, f"{name} dependency licences", "unknown", f"cannot read {site}: {e}", M_LICENCE)
-    by, unknown, denied = {}, [], []
+    by, unknown, denied, odd = {}, [], [], []
     for d in dists:
         pkg = (d.metadata.get("Name") or "?").lower()
         if pkg in allow_packages:
             continue
-        cls, label = classify(dist_licence(d))
+        text = dist_licence(d)
+        cls, label = classify(text)
+        if cls in ("permissive", "weak-copyleft") and (i := unapproved(text, spdx or {})):
+            odd.append(f"{pkg} ({i})")
         by.setdefault(cls, []).append(f"{pkg} ({label})")
         if cls == "unknown":
             unknown.append(pkg)
@@ -147,8 +163,9 @@ def env_check(site: str, deny: list, allow_packages: list) -> Result:
     if denied:
         return Result(rid, f"{name} dependency licences", "fail", f"denied by policy: {', '.join(denied[:6])}. {summary}", M_LICENCE)
     flagged = by.get("restricted", []) + by.get("strong-copyleft", [])
-    if flagged or unknown:
-        ev = (f"review: {', '.join(flagged[:6])}. " if flagged else "") + (f"unknown: {', '.join(unknown[:6])}. " if unknown else "")
+    if flagged or unknown or odd:
+        ev = (f"review: {', '.join(flagged[:6])}. " if flagged else "") + (f"unknown: {', '.join(unknown[:6])}. " if unknown else "") + \
+             (f"{NOBODY}: {', '.join(odd[:6])}. " if odd else "")
         return Result(rid, f"{name} dependency licences", "warn", ev + summary
                       + ". Copyleft matters only if you distribute the result; unknown means no licence text found", M_LICENCE)
     return Result(rid, f"{name} dependency licences", "pass", summary or "no packages", M_LICENCE)
