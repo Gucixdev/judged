@@ -18,6 +18,24 @@ def test_band():
     assert core.band(-2, LEAD) == -1
 
 
+def test_the_edges_of_a_band():
+    assert core.days_left(item(1), NOW) == 1.0 and core.days_left(item(-2), NOW) == -2.0
+    assert core.band(30, LEAD) == 30 and core.band(30.01, LEAD) is None
+    assert core.band(0, LEAD) == 1 and core.band(-0.001, LEAD) == -1            # the very moment of expiry is not yet past it
+
+
+def test_an_item_is_its_kind_name_and_date_whatever_the_details_say():
+    a, b = core.Item("licence", "x", NOW, {"cost": 1}), core.Item("licence", "x", NOW, {"cost": 2})
+    assert a == b and len({a, b}) == 1
+
+
+def test_remember_keeps_only_what_could_not_be_looked_at():
+    state = {"tls:gone": 7, "tls:seen": 14, "gpg:other": 7}
+    seen = [core.Item("tls", "seen", NOW)]
+    assert core.remember({"tls:new": 1}, state, seen, {"tls"}) == {"tls:gone": 7, "tls:new": 1}     # seen again: `due` decides
+    assert core.remember({}, state, seen, set()) == {}
+
+
 def test_alert_once_per_band_then_more_urgent():
     alerts, st = core.due([item(20)], {}, LEAD, NOW)
     assert len(alerts) == 1

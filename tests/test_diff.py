@@ -25,6 +25,11 @@ def test_every_kind_of_change_lands_in_its_own_bucket():
     assert report.has_regression(r)
 
 
+def test_out_of_scope_is_not_a_problem():
+    r = d([row("a", "pass"), row("b", "fail")], [row("a", "na"), row("b", "na"), row("c", "na")])
+    assert not report.has_regression(r) and [x[0]["id"] for x in r["resolved"]] == ["b"] and r["same"] == 1
+
+
 def test_no_regression_when_only_things_improved_and_gone_is_not_called_fixed():
     r = d([row("a", "fail"), row("b", "fail")], [row("a", "pass")])
     assert not report.has_regression(r) and [x[0]["id"] for x in r["resolved"]] == ["a"]

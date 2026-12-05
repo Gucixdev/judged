@@ -45,6 +45,14 @@ def test_fresh_cache_is_not_downloaded(tmp_path):
     assert (data, st) == ({"old": 1}, "fresh") and "7 day(s) old" in text
 
 
+def test_a_cache_of_today_is_fresh_the_default_window_is_a_week_and_the_state_folder_may_not_exist_yet(tmp_path):
+    state = tmp_path / "not" / "yet"
+    assert feeds.load(FEED, state, TODAY, fetch=lambda u: b'{"a": 1}')[:2] == ({"a": 1}, "fresh")
+    assert feeds.load(FEED, state, TODAY, fetch=boom)[:2] == ({"a": 1}, "fresh")                        # fetched today: nothing is asked again
+    assert feeds.load(FEED, state, TODAY + timedelta(days=7), fetch=boom)[1] == "fresh"
+    assert feeds.load(FEED, state, TODAY + timedelta(days=8), fetch=boom)[1] == "stale"
+
+
 def test_older_than_max_age_downloads(tmp_path):
     cached(tmp_path, {"old": 1}, TODAY - timedelta(days=8))
     data, st, _ = feeds.load(FEED, tmp_path, TODAY, max_age_days=7, fetch=lambda u: b'{"new": 2}')
@@ -99,6 +107,8 @@ def test_size_limit(monkeypatch):
     monkeypatch.setattr(feeds.urllib.request, "urlopen", lambda req, timeout: R(feeds.MAX_BYTES + 5))
     with pytest.raises(OSError, match="larger than 30 MB"):
         feeds.fetch_bytes("https://example.invalid/")
+    monkeypatch.setattr(feeds.urllib.request, "urlopen", lambda req, timeout: R(feeds.MAX_BYTES))
+    assert len(feeds.fetch_bytes("https://example.invalid/")) == feeds.MAX_BYTES        # exactly at the limit is allowed
     monkeypatch.setattr(feeds.urllib.request, "urlopen", lambda req, timeout: R(10))
     assert feeds.fetch_bytes("https://example.invalid/") == b"x" * 10
 

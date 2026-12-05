@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""tests/mutate MODULE.py [pytest args...]   do the tests notice when MODULE is broken?
+Makes one small change at a time (a comparison flipped, and/or swapped, a number off by one, True/False, a status word) in a
+COPY of the tree and runs the tests there. A change the tests do not notice is printed as survived. Exit 1 if any survived.
+    tests/mutate judged/statement.py tests/test_statement.py tests/test_properties.py"""
+import ast
+import copy
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CMP = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq,
+       ast.In: ast.NotIn, ast.NotIn: ast.In, ast.Is: ast.IsNot, ast.IsNot: ast.Is}
+WORDS = {"pass": "warn", "warn": "pass", "fail": "warn", "unknown": "pass", "manual": "pass"}
+
+
+def change(node):
+    """The mutated node, or None when there is nothing to do with it."""
+    new = copy.deepcopy(node)
+    if isinstance(node, ast.Compare) and type(node.ops[0]) in CMP:
+        new.ops[0] = CMP[type(node.ops[0])]()
+    elif isinstance(node, ast.BoolOp):
+        new.op = ast.Or() if isinstance(node.op, ast.And) else ast.And()
+    elif isinstance(node, ast.Constant) and isinstance(node.value, bool):
+        new.value = not node.value
+    elif isinstance(node, ast.Constant) and type(node.value) is int:
+        new.value = node.value + 1
+    elif isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value in WORDS:
+        new.value = WORDS[node.value]
+    elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+        return node.operand
+    else:
+        return None
+    return new
+
+
+class Swap(ast.NodeTransformer):
+    def __init__(self, target: int):
+        self.target, self.seen, self.what = target, -1, None
+
+    def visit(self, node):
+        new = change(node)
+        if new is not None:
+            self.seen += 1
+            if self.seen == self.target:
+                self.what = f"line {node.lineno}: {ast.unparse(node)[:70]}  ->  {ast.unparse(new)[:70]}"
+                return ast.copy_location(new, node)
+        return self.generic_visit(node)
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return 2
+    module, tests = sys.argv[1], sys.argv[2:] or ["tests"]
+    source = (ROOT / module).read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp) / "tree"
+        shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__", "graphify-out", ".pytest_cache"))
+
+        def run(n: int) -> int:
+            env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPYCACHEPREFIX": f"{tmp}/pyc{n}", "PYTHONPATH": str(tree)}
+            cmd = [str(ROOT / ".venv/bin/python"), "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *tests]
+            try:
+                return subprocess.run(cmd, cwd=tree, env=env, capture_output=True, timeout=300).returncode
+            except subprocess.TimeoutExpired:
+                return 1                                                     # a mutant that hangs was noticed
+
+        (tree / module).write_text(ast.unparse(ast.parse(source)), encoding="utf-8")
+        if run(-1):
+            print("the tests fail before any change: nothing to measure")
+            return 2
+        n, survived = 0, []
+        while True:
+            swap = Swap(n)
+            mutant = swap.visit(ast.parse(source))
+            if swap.what is None:
+                break
+            (tree / module).write_text(ast.unparse(mutant), encoding="utf-8")
+            if run(n) == 0:
+                survived.append(swap.what)
+                print("survived", swap.what, flush=True)
+            n += 1
+    print(f"{module}: {n - len(survived)} of {n} changes noticed")
+    return 1 if survived else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -17,6 +17,10 @@ def test_the_worst_statement_wins_in_any_order():
     assert s.control_status([]) == "manual" and s.control_status([r("na")]) == "manual" and s.control_status([r("na", attested=True)]) == "n/a"
 
 
+def test_a_measured_pass_is_a_pass_unless_the_control_asks_for_a_person():
+    assert s.control_status([r("pass")]) == "pass" and s.control_status([r("pass")], confirm=True) == "manual"
+
+
 def test_an_alert_is_remembered_only_once_it_is_out(capsys):
     sent = []
     alerts = [s.Alert("new", 1, "A", "a"), s.Alert("old", 2, "B", "b"), s.Alert("quiet", 3)]

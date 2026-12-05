@@ -65,7 +65,9 @@ printf '.env\nid_rsa\nsecrets.json\n*.pem\n*.key\n' > .gitignore; printf 'hello\
 git add . && git -c user.email=e@e.test -c user.name=e2e commit -qm init; cd $W
 
 step "5/7 the config (one file)"
-cat > judged.conf <<CONF
+# the full template first (judged wants every option stated), then this world's lines, which override it
+(cd /judged && python3 -m judged config template) > judged.conf
+cat >> judged.conf <<CONF
 notify lead_days=30,14,7,1
 tls www.e2e.test port=8443 name=e2e-tls
 gpg homedir=$GNUPGHOME
