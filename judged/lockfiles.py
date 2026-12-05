@@ -147,6 +147,9 @@ def find(root: str, depth: int = 3) -> list:
 def read(path: Path) -> tuple:
     """(packages, error). A broken lockfile is reported, never silently empty."""
     try:
-        return sorted(set(PARSERS[path.name](path.read_text(errors="replace")))), None
-    except (ValueError, KeyError, OSError, tomllib.TOMLDecodeError) as e:
-        return [], f"{path}: {e}"
+        pkgs = set(PARSERS[path.name](path.read_text(errors="replace")))
+        if not all(isinstance(x, str) for p in pkgs for x in p):
+            raise ValueError("a package name or version is not text")
+        return sorted(pkgs), None
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, RecursionError) as e:       # right syntax, wrong shape included
+        return [], f"{path}: not readable as this lockfile ({type(e).__name__}: {e})"

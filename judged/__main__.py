@@ -27,6 +27,8 @@ def xdg(var: str, fallback: str) -> Path:
 
 
 def load(path: Path) -> dict:
+    if not path.exists():
+        raise conf.ConfError(f"no config at {path}: create one with `judged config template > {path}`")
     return conf.load_strict(path)           # every option must be written down; see `judged config template`
 
 
@@ -100,8 +102,6 @@ def report_dir() -> Path:
 
 def audit(cfg_path: Path, only: str | None, as_json: bool, report_to: str | None = None, notify_report: bool = False, soa: bool = False) -> int:
     """Collect machine evidence and roll it up into framework controls."""
-    if not cfg_path.exists():
-        raise conf.ConfError(f"no config at {cfg_path}: create one with `judged config template > {cfg_path}`")
     cfg = load(cfg_path)
     results = areas.run_all(cfg, areas.Ctx(date.today(), xdg("XDG_STATE_HOME", ".local/state") / "judged"))
     delivered = True
