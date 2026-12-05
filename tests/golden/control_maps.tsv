@@ -2,7 +2,10 @@ judged/agentchecks/__init__.py	<rid>	M_AGENTS
 judged/agentchecks/__init__.py	agents.{m.NAME}	M_AGENTS
 judged/agentchecks/claude_settings.py	agents.claude.{label}	M_AGENTS
 judged/agentchecks/mcp.py	agents.mcp.{label}	M_AGENTS
+judged/aiproviders.py	ai.{name}.providers	-
+judged/aiproviders.py	ai.{name}.{i}	maps
 judged/areas/__init__.py	area.{name}	M_CONFIG
+judged/areas/ai_area.py	ai.approved.{i}	-
 judged/areas/assurance_area.py	notapplicable.{fw}.{cid}	{fw: [cid]}
 judged/areas/assurance_area.py	{kind}.{name.lower().replace(' ', '-')}	maps
 judged/areas/ct_area.py	ct.{d}	M_CERT_WATCH

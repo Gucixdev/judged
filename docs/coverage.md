@@ -20,6 +20,7 @@ visible. The option tables below are generated from the code (a test fails when 
 | **os** (with feeds on) | whether this operating system release still gets updates: end date passed fails, 90 days or less warns; rolling releases have no date (`na`), a system judged cannot place in the list is `unknown` | Linux, FreeBSD untested |
 | **host** and **hardening** | firewall and its default for inbound, listening ports, SSH server and keys, sudoers, lockout after failed sign-ins, automatic sign-in, setuid and world-writable files, 13 kernel settings, logging, updates and automatic updates, disk encryption, extra uid-0 accounts, anti-malware service | Linux |
 | **agents** | Claude Code permission settings, MCP server configs, hidden characters in instruction files, AI provider keys left in plain text or in a tracked `.env` | Linux, paths for Windows and macOS open |
+| **ai** | AI providers the projects use, seen as a package or an API address: each needs an `aiprovider` line with an owner, and a current processing agreement or the owner's statement that no personal data goes there | any |
 | **secrets** | token shapes, secret-named files, `.env` files, high-entropy strings, your own names and paths, e-mail addresses (masked), git history | any |
 | **github** | account hygiene through `gh api`, metadata only: the token judged uses (expiry, broad scopes), open secret-scanning alerts, read-write or old deploy keys, Actions secrets nobody rotated in a year | any with `gh` |
 | **software** (`licences`, `deps`, `waive`) | Python environment licences; lockfile dependencies (npm, Cargo, Composer, Go, Python): vulnerabilities (OSV with CVSS), the CISA known-exploited list, the EPSS probability, licences; accepted risks with owner, reason and expiry | any |
@@ -305,6 +306,21 @@ No options.
 | `repos` | list | empty | folder globs whose project settings, .mcp.json, instruction files and .env files are read (your home files are always read) |
 | `skip` | list | empty | audit names to leave out (claude, mcp, instructions, envkeys) |
 | `mcp_accept` | list | empty | MCP server names you approved: when the list is not empty, any other server is a warning |
+
+### `aiprovider ID` line
+
+Folders looked at: `deps projects=` and `agents repos=` (`judged/areas/ai_area.py`); `agents enabled=0` or `skip=providers` switches it off.
+In a git repository the files git tracks or would track are read, plus ignored `.env` files; `node_modules`, `vendor`, build and
+`graphify-out` folders are left out. IDs: `openai`, `anthropic`, `google`, `mistral`, `cohere`, `groq`, `replicate`, `together`, `bedrock`,
+`azure-openai`, `openrouter`, `deepseek`, `xai`, `perplexity`, `huggingface`, `litellm`. A provider reached through a proxy or an
+address set at run time is not seen.
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `owner` | str | write it on the line | who approved it; a missing owner is a warning |
+| `personal_data` | bool | 1 | 0 = the owner states that no personal data goes there, so no processing agreement is asked for |
+
+The agreement is a `contract NAME END type=dpa vendor=ID` line whose end date has not passed.
 
 ### GitHub account
 

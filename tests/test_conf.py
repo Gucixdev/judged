@@ -9,7 +9,7 @@ def test_parse_example_file():
     from pathlib import Path
     cfg = conf.load(Path(__file__).parent.parent / "judged.example.conf")
     kinds = [i["kind"] for i in cfg["item"]]
-    assert kinds == ["tls", "gpg", "domain", "site", "date", "licence", "contract", "review", "certification"]
+    assert kinds == ["tls", "gpg", "domain", "site", "date", "licence", "contract", "contract", "aiprovider", "review", "certification"]
     lic = cfg["item"][5]
     assert lic == {"kind": "licence", "name": "IDE seats", "expires": date(2027, 3, 1), "vendor": "ExampleSoft", "cost": 1200.0,
                    "currency": "EUR", "owner": "dev", "auto_renews": False}

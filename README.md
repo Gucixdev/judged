@@ -43,7 +43,7 @@ Real output on a laptop with a fresh template config, of 2026-11-25, trimmed to 
 - **Host:** firewall, ports, SSH, sudoers, setuid files, kernel settings, updates, disk encryption, sandboxes, backup evidence.
 - **Code:** secrets and e-mail addresses (shown masked), vulnerable dependencies (CISA exploited list included), licences,
   ClamAV malware scan, MISRA C, CERT C and shellcheck (off by default).
-- **Web and AI agents:** headers, SPF, DMARC, images not in WebP; Claude Code permissions, MCP configs, hidden characters.
+- **Web and AI agents:** headers, SPF, DMARC, images not in WebP; Claude Code permissions, MCP configs, AI providers in use.
 - **People's part:** `review`, `certification` and `notapplicable` lines with owner, proof or reason; legal deadlines.
 - **Official texts:** GDPR, NIS2, DORA and CRA amendments (EUR-Lex), Cyber Essentials pages, the Polish data protection
   act. A change stays `warn` until a person has read it; it adds no check by itself. Your own sources are one line each.
@@ -91,7 +91,7 @@ What judged saves is unknown: it has no customer data. What misses and breaches 
     .venv/bin/pip install pytest
     .venv/bin/python -m pytest -q tests --ignore=tests/e2e
 
-About 730 tests, mostly against fake command output, plus fixed-seed random ones; `tests/mutate` checks that they notice a broken
+About 750 tests, mostly against fake command output, plus fixed-seed random ones; `tests/mutate` checks that they notice a broken
 module. `./e2e` needs podman or docker; a few tests skip without `$JUDGED_TEST_DATA`. Host audits are Linux only, BSD is untested,
 and restic, borg, dinit, OpenRC, runit, xbps, apt, dnf and rootful Docker were checked against documented formats, not real runs.
 The control catalog is typed from memory. Scanning this repository reports its own test fixtures. Finished work:

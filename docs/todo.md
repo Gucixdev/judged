@@ -23,7 +23,7 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 - [ ] DNSSEC chain validation and DS/DNSKEY expiry (RRSIG validity)
 
 **AI agents**
-- [ ] Agents, next: inventory of AI providers a project uses (lockfiles and endpoint hosts) against an `approved` list, cross-checked with a DPA contract (Art. 28); EU AI Act duties as `unverified` catalog entries; Codex, Gemini CLI, Windsurf and Claude Desktop config paths (formats assumed, files not on this machine); MCP tool descriptions with hidden instructions need the servers running, so they are not read
+- [ ] Agents, next: EU AI Act duties as `unverified` catalog entries; Codex, Gemini CLI, Windsurf and Claude Desktop config paths (formats assumed, files not on this machine); MCP tool descriptions with hidden instructions need the servers running, so they are not read
 
 **Secrets**
 - [ ] GitHub: organisation-wide personal access token listing (needs org admin), Dependabot alerts, branch protection
