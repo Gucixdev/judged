@@ -37,7 +37,7 @@ def test_the_alert_item_sits_on_the_notice_deadline_with_the_money_in_meta():
 def test_far_from_the_deadline_is_a_pass():
     r = one(e(notice_days=30, auto_renews=True))
     assert r.status == "pass" and r.evidence == "next deadline 2027-03-01 in 96 days, ends 2027-03-31" and r.id == "paperwork.hosting"
-    assert r.maps["gdpr"] == ["art28"] and r.maps["iso27001"] == ["A.5.19", "A.5.20"]
+    assert "gdpr" not in r.maps and r.maps["iso27001"] == ["A.5.19", "A.5.20"]        # a hosting contract is not a processing agreement
 
 
 def test_inside_the_warning_window_says_what_doing_nothing_costs():
@@ -85,6 +85,21 @@ def test_exposure_sums_only_auto_renewing_money_that_is_locked_or_near_and_never
     assert len(out) == 6 and c.audit({"item": [rows[3], rows[2]]}, T)[-1].id != "paperwork.exposure"
     nocur = c.audit({"item": [e(notice_days=10, auto_renews=True, expires=date(2026, 12, 1), currency="")]}, T)
     assert nocur[-1].evidence.endswith("24000 (no currency)")
+
+
+def test_the_edges_the_defaults_and_a_cost_that_is_not_there():
+    assert one(e(expires=T)).status == "warn" and "ended" not in one(e(expires=T)).evidence       # the last day still counts
+    r = one(e(notice_days=90, auto_renews=True, expires=date(2027, 1, 20)))                       # no term_months written
+    assert "for another 12 months" in r.evidence
+    bare = {"kind": "contract", "name": "x", "expires": date(2027, 3, 31), "owner": "anna", "currency": "EUR"}
+    assert one(bare).status == "pass" and "cost" not in one(bare).evidence
+    assert c.audit({"item": [e(expires=date(2026, 12, 25))]}, T)[0].status == "warn"              # 30 days: the default window
+    assert c.audit({"item": [e(expires=date(2026, 12, 26))]}, T)[0].status == "pass"
+
+
+def test_without_a_given_day_the_dates_are_taken_from_now():
+    got = c.items({"item": [e(expires=date(2000, 1, 31), auto_renews=True)]})
+    assert got[0].expires >= datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
 def test_the_area_is_found_and_reads_the_warning_window_from_notify(tmp_path):

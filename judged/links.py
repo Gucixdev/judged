@@ -7,10 +7,9 @@ import os
 import stat
 from dataclasses import dataclass, field
 
-from .controls import Result
-from .integrity import M_INTEGRITY
+from .controls import M_CONFIG, Result
 
-M_LINKS = M_INTEGRITY
+M_LINKS = M_CONFIG                                              # links others can swap, setuid files kept alive
 TEMP_DIRS = ("/tmp/", "/var/tmp/", "/dev/shm/")
 
 
@@ -84,7 +83,7 @@ def links_check(cfg: dict) -> list:
     denied = [p for p, _, st, _ in s.links if st == "denied"]
     out = [Result("links.broken", "Broken symlinks", "warn" if bad else "pass",
                   (f"{len(bad)} of {len(s.links)} symlinks lead nowhere: " + _brief([f"{p} -> {t} ({'loop' if st == 'loop' else 'target missing'})" for p, t, st in bad])
-                   + ". Nothing was changed: judged only reports") if bad else f"{len(s.links)} symlinks, every one leads to something", M_LINKS)]
+                   + ". Nothing was changed: judged only reports") if bad else f"{len(s.links)} symlinks, every one leads to something")]
     risky = [f"{p} -> {d}" for p, _, _, d in s.links if d.startswith(TEMP_DIRS) and not os.path.abspath(p).startswith(TEMP_DIRS)]
     out.append(Result("links.temp_target", "Symlinks into temp folders", "warn" if risky else "pass",
                       f"{len(risky)} symlinks point into /tmp-like folders, which other users can write to: {_brief(risky)}" if risky else "no symlink points into /tmp, /var/tmp or /dev/shm", M_LINKS))

@@ -4,8 +4,9 @@ from pathlib import Path
 
 from .statement import Result, Status, control_status, shown
 
-# maps used by checks: framework -> control ids. A Cyber Essentials id (judged/catalog.conf) is one requirement, so only a check
-# whose result bears on a requirement names it. What the NCSC text does not ask for (backups, TLS, logging, encryption) names none.
+# maps used by checks: framework -> control ids (judged/catalog.conf). A check names a control only when its result bears on it; a
+# result that is housekeeping (image formats, a broken link, a cached list) names none. For Cyber Essentials an id is one requirement:
+# what the NCSC text does not ask for (backups, TLS, logging, encryption) names none.
 M_FIREWALL = {"iso27001": ["A.8.20"], "gdpr": ["art32"]}
 M_CONFIG = {"iso27001": ["A.8.9"], "gdpr": ["art32"]}
 M_ACCESS = {"iso27001": ["A.5.15", "A.8.2", "A.8.5"], "gdpr": ["art32"]}
@@ -13,6 +14,7 @@ M_MALWARE = {"iso27001": ["A.8.7"], "gdpr": ["art32"]}       # no ce: on Linux N
 M_VULN = {"iso27001": ["A.8.8"], "gdpr": ["art32"]}
 M_LOGGING = {"iso27001": ["A.8.15"], "gdpr": ["art32"]}
 M_MAIL = {"gdpr": ["art32"]}
+M_PERSONAL = {"gdpr": ["art32", "art5-1f"]}                     # personal data where it should not be
 M_CRYPTO = {"iso27001": ["A.8.24"], "gdpr": ["art32", "art5-1f"]}
 
 

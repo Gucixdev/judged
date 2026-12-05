@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 import re
 
-from .controls import M_CONFIG, Result
+from .controls import Result
 
 RASTER = {"image/png": "PNG", "image/jpeg": "JPEG", "image/jpg": "JPEG", "image/gif": "GIF", "image/bmp": "BMP", "image/tiff": "TIFF", "image/apng": "APNG"}
 FINE = {"image/webp", "image/avif", "image/svg+xml", "image/x-icon", "image/vnd.microsoft.icon"}
@@ -81,7 +81,7 @@ def check(host: str, get, max_assets: int = 40) -> list:
     try:
         st, h, _, body = get(host, "https", "/", "GET")
     except OSError as e:
-        return [Result(f"{rid}.images", f"{host} images", "unknown", f"cannot fetch the page: {e}", M_CONFIG)]
+        return [Result(f"{rid}.images", f"{host} images", "unknown", f"cannot fetch the page: {e}")]
     if "html" not in h.get("content-type", "html").lower():
         return []
     mine, other = asset_urls(body.decode("utf-8", "replace"), host)
@@ -109,8 +109,8 @@ def check(host: str, get, max_assets: int = 40) -> list:
     tail = ("; " + "; ".join(notes)) if notes else ""
     res = [Result(f"{rid}.images", f"{host} image formats", "warn" if old else ("unknown" if errs and not fine else "pass"),
                   (f"{len(old)} not WebP: {', '.join(old[:6])}{' (+%d more)' % (len(old) - 6) if len(old) > 6 else ''}. WebP files are usually smaller; how much depends on the picture" if old
-                   else f"{fine} images, all WebP, AVIF or SVG" if fine else "no same-host images on the front page") + tail, M_CONFIG)]
+                   else f"{fine} images, all WebP, AVIF or SVG" if fine else "no same-host images on the front page") + tail)]
     if anim:
         res.append(Result(f"{rid}.animations", f"{host} animations", "warn",
-                          f"{len(anim)} animated images are not WebP or video: {', '.join(anim[:6])}. The same animation as animated WebP or a muted looping video is usually smaller; how much depends on the picture", M_CONFIG))
+                          f"{len(anim)} animated images are not WebP or video: {', '.join(anim[:6])}. The same animation as animated WebP or a muted looping video is usually smaller; how much depends on the picture"))
     return res

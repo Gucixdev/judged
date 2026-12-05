@@ -11,7 +11,7 @@ import socket
 import subprocess
 from pathlib import Path
 
-from .controls import Result
+from .controls import M_PERSONAL, Result
 
 M_SECRETS = {"iso27001": ["A.5.17"], "gdpr": ["art32", "art5-1f"]}
 
@@ -300,12 +300,12 @@ def repo_check(path: str, history: bool = False, max_files: int = 5000, extra_te
     if ident:
         res.append(Result(f"secrets.{name}.identity", f"{name} owner identity in files", "warn",
                           f"{len(ident)} lines name the owner (detected, values not shown): "
-                          + _brief([f"{k} {w}" for k, w in ident]) + ". Fine in a private repo, a leak in a public one", M_SECRETS))
+                          + _brief([f"{k} {w}" for k, w in ident]) + ". Fine in a private repo, a leak in a public one", M_PERSONAL))
     if mails:
         who = sorted({m for m, _ in mails})
         res.append(Result(f"secrets.{name}.emails", f"{name} e-mail addresses in files", "warn",
                           f"{len(mails)} lines hold {len(who)} address(es) ({_brief(who, 4)}), first at {_brief([w for _, w in mails], 3)}. "
-                          "An address is personal data: fine in a private repo, a leak in a public one. Role mailboxes you publish on purpose go in email_accept", M_SECRETS))
+                          "An address is personal data: fine in a private repo, a leak in a public one. Role mailboxes you publish on purpose go in email_accept", M_PERSONAL))
     uncovered = [p for p in PROBES if subprocess.run(["git", "-C", repo, "check-ignore", "-q", p], capture_output=True).returncode != 0]
     res.append(Result(f"secrets.{name}.gitignore", f"{name} .gitignore", "warn" if uncovered else "pass",
                       ("does not cover: " + ", ".join(uncovered)) if uncovered else "covers .env, keys, *.pem, *.key", M_SECRETS))

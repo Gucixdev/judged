@@ -75,16 +75,16 @@ def site(host: str, get=fetch) -> list:
         st, _, _, body = get(host, "https", "/.well-known/security.txt", "GET")
         exp = re.search(r"(?im)^expires:\s*(\S+)", body.decode("utf-8", "replace")) if st == 200 else None
         if st != 200:
-            out.append(Result(f"{rid}.securitytxt", f"{host} security.txt", "warn", f"HTTP {st}: no /.well-known/security.txt (RFC 9116)", M_CONFIG))
+            out.append(Result(f"{rid}.securitytxt", f"{host} security.txt", "warn", f"HTTP {st}: no /.well-known/security.txt (RFC 9116)"))
         elif not exp:
-            out.append(Result(f"{rid}.securitytxt", f"{host} security.txt", "warn", "present but no Expires field (required by RFC 9116)", M_CONFIG))
+            out.append(Result(f"{rid}.securitytxt", f"{host} security.txt", "warn", "present but no Expires field (required by RFC 9116)"))
         else:
             dt = datetime.fromisoformat(exp.group(1).upper().replace("Z", "+00:00"))
             late = dt < datetime.now(timezone.utc)
             out.append(Result(f"{rid}.securitytxt", f"{host} security.txt", "warn" if late else "pass",
-                              f"Expires {exp.group(1)}" + (" (past)" if late else ""), M_CONFIG))
+                              f"Expires {exp.group(1)}" + (" (past)" if late else "")))
     except (OSError, ValueError) as e:
-        out.append(Result(f"{rid}.securitytxt", f"{host} security.txt", "unknown", str(e), M_CONFIG))
+        out.append(Result(f"{rid}.securitytxt", f"{host} security.txt", "unknown", str(e)))
     return out
 
 

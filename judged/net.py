@@ -61,7 +61,7 @@ def evaluate_tls(host: str, facts: dict, hsts_header: str | None, caa_val: str |
                f"{left} days left, issued by {issuer_org(cert)}", M_CRYPTO),
         Result(f"tls.{host}.acme", f"{host} issuance", "pass" if life <= 100 else "warn",
                f"lifetime {life} days" + (" (short-lived: usually automated renewal; not proof of ACME)" if life <= 100
-                                          else " (long-lived: renewal is probably manual, an expiry risk)"), M_CRYPTO),
+                                          else " (long-lived: renewal is probably manual, an expiry risk)")),
         Result(f"tls.{host}.hsts", f"{host} HSTS", "pass" if hsts_header else "warn",
                hsts_header or "no Strict-Transport-Security header", M_CRYPTO),
     ]

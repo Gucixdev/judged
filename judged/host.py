@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from . import inits, pkgmgrs
-from .controls import M_CONFIG, M_HOST_FIREWALL, M_MALWARE, M_PASSWORD_LOGIN, M_PRIVILEGES, M_SERVICES, M_UPDATES, Result
+from .controls import M_CRYPTO, M_HOST_FIREWALL, M_MALWARE, M_PASSWORD_LOGIN, M_PRIVILEGES, M_SERVICES, M_UPDATES, Result
 
 
 def run(cmd: list, timeout: int = 20) -> tuple:
@@ -88,13 +88,13 @@ def root_encrypted(tree: dict, under_crypt: bool = False) -> bool | None:
 def disk_encryption() -> Result:
     rc, out = run(["lsblk", "-J", "-o", "NAME,TYPE,MOUNTPOINTS"])
     if rc != 0:
-        return Result("host.disk", "Disk encryption", "unknown", "lsblk not available", M_CONFIG)
+        return Result("host.disk", "Disk encryption", "unknown", "lsblk not available", M_CRYPTO)
     res = [root_encrypted(d) for d in json.loads(out).get("blockdevices", [])]
     res = [r for r in res if r is not None]
     if not res:
-        return Result("host.disk", "Disk encryption", "unknown", "no device mounted at / found", M_CONFIG)
+        return Result("host.disk", "Disk encryption", "unknown", "no device mounted at / found", M_CRYPTO)
     return Result("host.disk", "Disk encryption", "pass" if res[0] else "fail",
-                  "root is inside a crypt device" if res[0] else "root filesystem is not on an encrypted device", M_CONFIG)
+                  "root is inside a crypt device" if res[0] else "root filesystem is not on an encrypted device", M_CRYPTO)
 
 
 def updates() -> Result:
@@ -151,7 +151,7 @@ def all_checks(accept_ports: tuple = ()) -> list:
         ("host.firewall", "Host firewall", M_HOST_FIREWALL, firewall),
         ("host.ports", "Listening services", M_SERVICES, lambda: listening(tuple(accept_ports))),
         ("host.ssh", "SSH server", M_PASSWORD_LOGIN, ssh),
-        ("host.disk", "Disk encryption", M_CONFIG, disk_encryption),
+        ("host.disk", "Disk encryption", M_CRYPTO, disk_encryption),
         ("host.updates", "Pending updates", M_UPDATES, updates),
         ("host.uid0", "Accounts with uid 0", M_PRIVILEGES, extra_uid0),
         ("host.malware", "Anti-malware", M_MALWARE, malware))]

@@ -12,7 +12,8 @@ from .controls import Result
 from .core import Item
 
 TYPES = ("contract", "supplier", "dpa", "insurance", "trademark")
-M_SUPPLIERS = {"iso27001": ["A.5.19", "A.5.20"], "gdpr": ["art28"]}
+M_SUPPLIERS = {"iso27001": ["A.5.19", "A.5.20"]}
+M_PROCESSOR = {**M_SUPPLIERS, "gdpr": ["art28"]}                 # only a processing agreement speaks for art. 28
 
 
 def add_months(d: date, n: int) -> date:
@@ -52,7 +53,7 @@ def items(cfg: dict, today: date | None = None) -> list:
 
 def _one(e: dict, today: date, warn_days: int) -> Result:
     name, typ = e["name"], e.get("type", "contract")
-    rid, maps = f"paperwork.{name.lower().replace(' ', '-')}", (M_SUPPLIERS if typ in ("contract", "supplier", "dpa") else {})
+    rid, maps = f"paperwork.{name.lower().replace(' ', '-')}", (M_PROCESSOR if typ == "dpa" else M_SUPPLIERS if typ in ("contract", "supplier") else {})
     title = f"{typ} {name}"
     if typ not in TYPES:
         return Result(rid, title, "unknown", f"type '{typ}' is not one of {', '.join(TYPES)}", maps)
