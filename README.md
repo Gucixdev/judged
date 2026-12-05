@@ -32,7 +32,7 @@ Real output on a laptop with a fresh template config, of 2026-11-25, trimmed to 
 | `audit --soa` | statement of applicability: per control, what proves it, and what is open before an audit |
 | `check --dry-run` | every dated item (certificates, keys, domains, licences, contracts, reviews, certifications) and the alerts that would go out, changed official texts included |
 | `renew --dry-run` | certificates due for renewal; runs your own ACME client |
-| `obligations` | recurring and event deadlines for the regions in your config |
+| `obligations` | recurring and event deadlines for the regions in your config; `incident start TIME` gives the clock times |
 | `sbom`, `licences`, `integrity`, `links` | bill of materials (CycloneDX, SPDX), licence audit from lockfiles, file baseline, symlinks |
 | `diff` | what changed between two reports |
 | `run --every 6` | the daemon: expiry and renewal pass every 6 hours |
@@ -73,7 +73,7 @@ has reviewed any of them, so nothing open does not mean you will pass.
 ## For bigger companies: planned, not built
 
 By impact, as an opinion ([docs/todo.md](docs/todo.md)): Windows and macOS checks; one view of many machines; SOC 2, more
-ISO 27001, NIS2, DORA; cloud accounts, access reviews, MFA; time to fix per owner and incident deadlines.
+ISO 27001, NIS2, DORA; cloud accounts, access reviews, MFA; time to fix per owner.
 
 ## Config
 
@@ -91,7 +91,7 @@ What judged saves is unknown: it has no customer data. What misses and breaches 
     .venv/bin/pip install pytest
     .venv/bin/python -m pytest -q tests --ignore=tests/e2e
 
-About 700 tests, mostly against fake command output, plus fixed-seed random ones; `tests/mutate` checks that they notice a broken
+About 730 tests, mostly against fake command output, plus fixed-seed random ones; `tests/mutate` checks that they notice a broken
 module. `./e2e` needs podman or docker; a few tests skip without `$JUDGED_TEST_DATA`. Host audits are Linux only, BSD is untested,
 and restic, borg, dinit, OpenRC, runit, xbps, apt, dnf and rootful Docker were checked against documented formats, not real runs.
 The control catalog is typed from memory. Scanning this repository reports its own test fixtures. Finished work:

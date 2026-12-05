@@ -49,9 +49,14 @@ again. What was already said about an item is remembered while it cannot be read
 ## Obligations by region
 
 `judged/catalog.conf` lists periodic obligations (Cyber Essentials certificate, ISO 27001 surveillance and
-recertification, GDPR record review) and event deadlines (GDPR 72 h breach notice, NIS2 24 h/72 h/1 month,
-Cyber Resilience Act 24 h). Set `regions` and `last_done` in the config; periodic ones alert like any expiry.
-**The catalog is typed from memory and unverified**; each entry names what to check.
+recertification, GDPR record review) and event deadlines (GDPR, NIS2, DORA, Cyber Resilience Act). Set `regions` and `last_done`
+in the config; periodic ones alert like any expiry. The periodic ones are practice typed from memory; the event deadlines were read
+in the EU texts on 2026-12-05, UK GDPR was not. Every entry stays unreviewed until a person sets `reviewed=`, and names what to check.
+
+`judged incident start "2026-12-05 14:00"` (local time, or add `+01:00` / `Z`) prints for the regions in your config when each report
+is due, counted from the moment you became aware, and marks what has passed. A step the law gives no number says "no set time". A step
+counted from an earlier report shows the date that holds if that report is sent at its limit. National rules, weekends and whether a
+duty applies to you are a person's call.
 
 ## Licences
 

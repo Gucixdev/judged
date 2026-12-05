@@ -40,6 +40,7 @@ SPEC = {
     "control":    ((("framework", "str"), ("id", "str"), ("title", "str")), {}, "control"),
     "duty":       ((("id", "str"),), {"region": "list", "framework": "str", "title": "str", "cadence_days": "int",
                                       "deadline": "str", "verify": "str", "reviewed": "date"}, "duty"),
+    "clock":      ((("duty", "str"), ("step", "str")), {"within": "str", "after": "str", "what": "str"}, "clock"),
 }
 
 
@@ -206,7 +207,7 @@ def logical_lines(text: str):
 
 
 def parse(text: str, name: str = "config") -> dict:
-    cfg = {"item": [], "obligation": [], "renew": [], "frameworks": {}, "duties": [], "checks": [], "includes": []}
+    cfg = {"item": [], "obligation": [], "renew": [], "frameworks": {}, "duties": [], "clocks": [], "checks": [], "includes": []}
     table = spec()
     for n, line in logical_lines(text):
         try:
@@ -253,6 +254,10 @@ def parse(text: str, name: str = "config") -> dict:
         elif dest == "control":
             fw = cfg["frameworks"].setdefault(rec["framework"], {"controls": {}})
             fw["controls"][rec["id"]] = rec["title"]
+        elif dest == "clock":
+            if "what" not in rec or not re.fullmatch(r"[1-9]\d*[hdm]", rec.get("within", "1h")) or ("after" in rec and "within" not in rec):
+                raise ConfError(f"{name}:{n}: clock needs what=, within= is a number with h, d or m (months), after= only with within=")
+            cfg["clocks"].append(rec)
         elif dest == "duty":
             rec["kind"] = "periodic" if "cadence_days" in rec else "event"
             rec.setdefault("region", [])

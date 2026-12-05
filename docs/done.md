@@ -4,7 +4,7 @@
 
 | Done | Not done |
 |---|---|
-| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 715 unit tests (2026-12-05); `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 26 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
+| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 729 unit tests (2026-12-05); `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 26 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
 
 ## Done
 
@@ -104,3 +104,4 @@ Finished and checked, newest groups last. Each line says how it was checked.
 - [x] DNS lookups (mail, CAA, DNSSEC) read the status from dig's header: `dig +short` exits 0 and prints nothing on SERVFAIL and REFUSED, so a resolver error showed as a missing record; real REFUSED answer checked 2026-12-05
 - [x] SPF verdict follows `redirect=`; a host name containing `all` is no longer read as the `all` mechanism (`include:all.example.net -all` failed as "+all"); run on live DNS 2026-12-05
 - [x] Days open per finding: first-seen date kept in `findings.json`, shown in the report; a pass closes it, `unknown` does not; a damaged file is said and started again (CLI tests, two audit runs)
+- [x] `judged incident start TIME`: reporting clocks for GDPR, NIS2, DORA and the Cyber Resilience Act, from `clock` lines in the catalog; EU durations read in the official texts (publications.europa.eu: 32016R0679 art. 33-34, 32022L2555 art. 23, 32022R2554 art. 19, 32025R0301 art. 5, 32024R2847 art. 14 and 71) on 2026-12-05; DORA and the severe-incident CRA duty added

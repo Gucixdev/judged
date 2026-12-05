@@ -19,7 +19,7 @@ from pathlib import Path
 
 import glob
 from .secrets import M_SECRETS
-from . import age, report, checks, conf, controls, core, host, mail, net, notify, licences, obligations, renew, rules, secrets, web, deps, sandbox, containers, malware, waivers, areas, sbom, integrity, links, statement
+from . import age, incident, report, checks, conf, controls, core, host, mail, net, notify, licences, obligations, renew, rules, secrets, web, deps, sandbox, containers, malware, waivers, areas, sbom, integrity, links, statement
 
 
 def xdg(var: str, fallback: str) -> Path:
@@ -235,8 +235,9 @@ def sbom_cmd(a) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(prog="judged")
-    ap.add_argument("cmd", choices=["check", "run", "audit", "renew", "obligations", "licences", "report", "config", "diff", "sbom", "integrity", "links"])
-    ap.add_argument("what", nargs="?", choices=["template", "check", "reviews", "init", "accept", "show"], help="config: template = print a complete config with every option, check = validate the file, reviews = a review line per requirement to fill in; integrity: init = make the baseline, accept = replace it after review, show = what changed")
+    ap.add_argument("cmd", choices=["check", "run", "audit", "renew", "obligations", "licences", "report", "config", "diff", "sbom", "integrity", "links", "incident"])
+    ap.add_argument("what", nargs="?", choices=["template", "check", "reviews", "init", "accept", "show", "start"], help="incident: start = print the reporting clocks from the time you became aware; config: template = print a complete config with every option, check = validate the file, reviews = a review line per requirement to fill in; integrity: init = make the baseline, accept = replace it after review, show = what changed")
+    ap.add_argument("when", nargs="?", help="incident start: when you became aware, e.g. \"2026-12-05 14:00\"")
     ap.add_argument("-c", "--config", type=Path, default=xdg("XDG_CONFIG_HOME", ".config") / "judged" / "judged.conf")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--every", type=float, default=6.0, help="hours between passes (run)")
@@ -252,6 +253,18 @@ def main() -> int:
     ap.add_argument("--out", type=Path, help="sbom: folder to write NAME.cdx.json / NAME.spdx.json into (needed for more than one project)")
     ap.add_argument("--path", action="store_true", help="report: print the path of the newest report, not its text")
     a = ap.parse_args()
+    if a.cmd == "incident":
+        if a.what != "start" or not a.when:
+            ap.error('incident needs `start TIME`, e.g. judged incident start "2026-12-05 14:00"')
+        try:
+            regions = load(a.config).get("company", {}).get("regions", []) if a.config.exists() else []
+            print(incident.report(a.when, regions, conf.catalog()))
+        except ValueError as e:
+            print(f"incident: {e}", file=sys.stderr)
+            return 2
+        return 0
+    if a.when:
+        ap.error(f"{a.cmd} takes no TIME")
     if a.cmd == "config":
         if a.what == "template":
             print(conf.template(), end="")

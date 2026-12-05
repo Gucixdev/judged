@@ -9,7 +9,7 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 - [ ] One view of many machines: collect the `audit` reports of a fleet, group by owner, show what got worse
 - [ ] SOC 2, more ISO 27001 Annex A ids, NIS2 Art. 21, DORA (see Inspirations)
 - [ ] Cloud accounts, access reviews, offboarding, MFA evidence
-- [ ] Time to fix per owner, `judged incident start TIME`, supplier questionnaire (see Inspirations)
+- [ ] Time to fix per owner, supplier questionnaire (see Inspirations)
 
 **Certification and official texts**
 - [ ] Cyber Essentials: a person (or an assessor) compares the 31 lines in `catalog.conf` with the NCSC text; then `reviewed` for framework lists, so the UNREVIEWED mark can go away (a `framework` line has no such key yet)
@@ -129,7 +129,6 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 - [ ] Device checks missing next to the existing host audit: screen lock timeout (GNOME, KDE, sway, i3), time sync (chrony, systemd-timesyncd), password policy (`PASS_MAX_DAYS`, pam_pwquality), `/etc/shadow` permissions, unattended updates switched on (probo device agent, security-controls-metrics)
 - [ ] A starter list of `review` lines to copy: risk assessment, internal audit, management review, disaster recovery test, penetration test, security training, access review, policy review, offboarding checklist, mapped to the right controls (probo, compAI)
 - [ ] Supplier questionnaire: weighted questions, must-have answers that block approval, answers file per supplier, score and decision in `paperwork`; questions mapped to ISO 27001 A.5.19 to A.5.23 and GDPR Art. 28 (security-controls-metrics)
-- [ ] `judged incident start TIME`: prints every statutory deadline from the catalog (GDPR 72 h, NIS2 24 h, 72 h, one month, DORA) as clock times; a duty with no numeric limit prints "without undue delay" and no invented hours (cairn)
 - [ ] `certification ... replaces=`: the certificate this one takes over from (cairn)
 - [ ] CA trust stores: system bundle and each certifi copy of the listed Python environments checked against the Mozilla CCADB removed-roots report (feed under `feeds/`) and for age of the bundle (trustwatch, Naveen-Sai-Ganadi)
 - [ ] Maintainer count next to each npm and PyPI dependency result, limited by `max_lookups`; a single publisher is a warning (trustwatch, Dovakyr, no licence: idea only, nothing copied)

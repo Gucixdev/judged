@@ -14,7 +14,7 @@ visible. The option tables below are generated from the code (a test fails when 
 |---|---|---|
 | **expiry** (`tls`, `gpg`, `domain`, `date`, `licence`, `contract` lines) | TLS certificates, GPG keys, SSH keys, domains, bought licences, contracts and DPAs with a notice period; one alert per band (30, 14, 7, 1 days by default) | any |
 | **renewal** (`renew` line) | runs your own ACME client or GPG extension when a certificate is due, then reads the served certificate again: unchanged is a failure whatever the exit code said | any |
-| **obligations** (`company`, `obligation`, `duty`) | recurring and event deadlines for the regions you name: Cyber Essentials, ISO 27001, GDPR (72 h breach notice), NIS2 (24 h, 72 h, one month), Cyber Resilience Act. Catalog typed from memory, marked unreviewed | any |
+| **obligations** (`company`, `obligation`, `duty`) | recurring and event deadlines for the regions you name: Cyber Essentials, ISO 27001, GDPR (72 h breach notice), NIS2 (24 h, 72 h, one month), DORA, Cyber Resilience Act; `judged incident start TIME` turns the event ones into clock times. Marked unreviewed until a person reviews it | any |
 | **feeds** (`source` lines) | public lists cached as JSON: CISA known-exploited vulnerabilities, endoflife.date support dates, EPSS exploit probabilities, SPDX licence ids; official texts watched for changes: GDPR, NIS2, DORA and CRA amendments (EUR-Lex), the Cyber Essentials requirements and scheme pages, the Polish data protection act (Sejm) | any |
 | **ct** (`ct domains=`) | unexpired certificates for your domains in the Certificate Transparency logs, through crt.sh: those from a CA you did not name are for you to check, new names and new certificates from other CAs are alerted | any |
 | **os** (with feeds on) | whether this operating system release still gets updates: end date passed fails, 90 days or less warns; rolling releases have no date (`na`), a system judged cannot place in the list is `unknown` | Linux, FreeBSD untested |
@@ -203,6 +203,16 @@ No options.
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `last_done` | date | write it on the line | date the periodic duty was last done; the next due date follows from the duty's cadence |
+
+### `clock DUTY STEP` line
+
+One reporting step of an event duty, printed by `judged incident start TIME`.
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `within` | str | no set time | time allowed: a number with `h`, `d` (days) or `m` (months) |
+| `after` | str | from awareness | an earlier step the time counts from, shown as if that one is sent at its limit |
+| `what` | str | write it on the line | what is due |
 
 ### `renew HOST` line
 

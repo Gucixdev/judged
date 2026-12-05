@@ -49,7 +49,7 @@ def test_catalog_matches_what_the_toml_files_held():
     assert merged["confirm"] is True and merged["controls"]["my-extra"] == "Mine" and len(merged["controls"]) == 32
     assert fw["iso27001"]["controls"]["A.5.17"] == "Authentication information"
     cat = obligations.catalog()
-    assert len(cat) == 7 and {o["kind"] for o in cat} == {"periodic", "event"}
+    assert len(cat) == 9 and {o["kind"] for o in cat} == {"periodic", "event"}
     cra = next(o for o in cat if o["id"] == "cra-vuln")
     assert cra["kind"] == "event" and "24 h" in cra["deadline"] and cra["region"] == ["EU"]
     assert all("reviewed" not in o for o in cat)                 # nothing is reviewed yet: all print [UNREVIEWED]
