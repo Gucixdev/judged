@@ -28,6 +28,11 @@ M_UNUSED = _ce(M_VULN, "cfg-software")                       # installed and not
 M_UPDATES = _ce(M_VULN, "upd-14-days")                       # fixes that are waiting
 M_PASSWORD_LOGIN = _ce(M_ACCESS, "acc-guessing")
 M_PRIVILEGES = _ce(M_ACCESS, "acc-privileges")
+M_AUTHENTICATION = {"iso27001": ["A.8.5"], "gdpr": ["art32"]}      # how a person proves who they are
+M_LOCKOUT = _ce(M_AUTHENTICATION, "acc-guessing", "cfg-unlock-guessing")
+M_SIGNIN = _ce(M_AUTHENTICATION, "cfg-unlock", "cfg-authenticate")
+M_AUTO_UPDATES = _ce(M_VULN, "upd-automatic")
+M_INBOUND = _ce(M_FIREWALL, "fw-inbound-default")
 
 
 def load_frameworks(path: Path | None = None) -> dict:

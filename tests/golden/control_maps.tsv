@@ -38,7 +38,11 @@ judged/github.py	github.repos	M_SECRETS
 judged/github.py	github.token	M_SECRETS
 judged/hardening/__init__.py	hardening.config	-
 judged/hardening/__init__.py	hardening.{m.NAME}	-
+judged/hardening/auto_login.py	hardening.auto_login	M_SIGNIN
+judged/hardening/auto_updates.py	hardening.auto_updates	M_AUTO_UPDATES
+judged/hardening/inbound_default.py	hardening.inbound_default	M_INBOUND
 judged/hardening/logging_audit.py	hardening.logging	M_LOGGING
+judged/hardening/login_lockout.py	hardening.login_lockout	M_LOCKOUT
 judged/hardening/ssh_keys.py	hardening.ssh_keys	M_ACCESS
 judged/hardening/ssh_keys.py	hardening.ssh_keys_read	M_ACCESS
 judged/hardening/ssh_server.py	hardening.ssh_server	M_ACCESS

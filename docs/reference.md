@@ -180,8 +180,12 @@ The unchecked ones are tested with fake command output only. Before relying on t
 | `sudoers` | `NOPASSWD` and `!authenticate` in /etc/sudoers and /etc/sudoers.d; `sudoers_accept=TEXT` for reviewed rules | yes |
 | `logging` | journald/auditd/rsyslog/socklog active on any known init, journal kept across reboots (ISO A.8.15) | no |
 | `ssh_keys` | private keys in `ssh_dir`: type and size (DSA and RSA under `ssh_min_rsa_bits`), no passphrase (`ssh_keys_accept=NAME` for a deliberate CI key), file mode, file age over `ssh_key_max_age_days` (the file's modified time, a rough age); `authorized_keys`: same key twice, weak keys, group/world-writable file. Comments of keys (often e-mail addresses) are never printed | no |
+| `login_lockout` | pam_faillock in system-auth or common-auth and its limit (line, then faillock.conf, then 3): at most 10 failures passes; more, `deny=0` or no lockout warns | no |
+| `auto_login` | automatic sign-in in the login manager systemd runs (SDDM, GDM, LightDM, greetd) and `--autologin` consoles; the screen lock is not read | no |
+| `auto_updates` | whether the package manager installs updates by itself: unattended-upgrades (apt), dnf-automatic; pacman and xbps have none, so a warning | no |
+| `inbound_default` | what ufw or firewalld does with an inbound connection no rule speaks of (accept fails); nftables and iptables rule sets are `unknown` | no |
 
-`accept_ports=22,8080` lists the ports `host.ports` should not report. The lists (which settings, which setuid names are "usual") are my judgement from common hardening guides, not a standard. On this machine: sysctl, ssh and the scan run for real (10 s for /usr and /etc); `sudoers` answers `unknown` because /etc/sudoers is root-only, so its parser is checked against made-up samples only.
+`accept_ports=22,8080` lists the ports `host.ports` should not report. The lists (which settings, which setuid names are "usual") are my judgement from common hardening guides, not a standard. On this machine (CachyOS): of the last four, SDDM, pam_faillock, ufw and pacman answered for real, while apt, dnf, GDM, LightDM, greetd and firewalld were tested on made-up files only. sysctl, ssh and the scan run for real (10 s for /usr and /etc); `sudoers` answers `unknown` because /etc/sudoers is root-only, so its parser is checked against made-up samples only.
 
 ## File integrity baseline
 

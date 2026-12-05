@@ -16,7 +16,7 @@ visible. The option tables below are generated from the code (a test fails when 
 | **renewal** (`renew` line) | runs your own ACME client or GPG extension when a certificate is due, then reads the served certificate again: unchanged is a failure whatever the exit code said | any |
 | **obligations** (`company`, `obligation`, `duty`) | recurring and event deadlines for the regions you name: Cyber Essentials, ISO 27001, GDPR (72 h breach notice), NIS2 (24 h, 72 h, one month), Cyber Resilience Act. Catalog typed from memory, marked unreviewed | any |
 | **feeds** (`source` lines) | public lists cached as JSON: CISA known-exploited vulnerabilities; official texts watched for changes: GDPR, NIS2, DORA and CRA amendments (EUR-Lex), the Cyber Essentials requirements and scheme pages, the Polish data protection act (Sejm) | any |
-| **host** and **hardening** | firewall, listening ports, SSH server and keys, sudoers, setuid and world-writable files, 13 kernel settings, logging, updates, disk encryption, extra uid-0 accounts, anti-malware service | Linux |
+| **host** and **hardening** | firewall and its default for inbound, listening ports, SSH server and keys, sudoers, lockout after failed sign-ins, automatic sign-in, setuid and world-writable files, 13 kernel settings, logging, updates and automatic updates, disk encryption, extra uid-0 accounts, anti-malware service | Linux |
 | **agents** | Claude Code permission settings, MCP server configs, hidden characters in instruction files, AI provider keys left in plain text or in a tracked `.env` | Linux, paths for Windows and macOS open |
 | **secrets** | token shapes, secret-named files, `.env` files, high-entropy strings, your own names and paths, e-mail addresses (masked), git history | any |
 | **github** | account hygiene through `gh api`, metadata only: the token judged uses (expiry, broad scopes), open secret-scanning alerts, read-write or old deploy keys, Actions secrets nobody rotated in a year | any with `gh` |
@@ -38,11 +38,15 @@ Frameworks mapped: Cyber Essentials, ISO 27001 and GDPR (`judged audit --framewo
 | Requirement | Checks that can speak against it |
 |---|---|
 | `fw-every-device`, `fw-untrusted-networks` | host firewall service |
+| `fw-inbound-default` | default for inbound connections (ufw, firewalld) |
+| `cfg-authenticate`, `cfg-unlock` | automatic sign-in |
+| `cfg-unlock-guessing` | lockout after failed sign-ins |
 | `cfg-software` | listening services, unused Flatpak runtimes |
 | `upd-14-days` | pending OS and Flatpak updates, dependency and container image vulnerabilities, image age, CISA known-exploited, waivers. None of them counts the 14 days yet |
-| `acc-guessing` | SSH server lets people in with passwords |
+| `upd-automatic` | automatic updates of OS packages |
+| `acc-guessing` | SSH server lets people in with passwords, lockout after failed sign-ins |
 | `acc-privileges` | extra uid 0 accounts, sudo rules without a password |
-| the other 25 | none: a statement only |
+| the other 20 | none: a statement only |
 
 No malware requirement has a check: for the Linux machines judged reads, NCSC lists application allow listing, not anti-malware software, so a ClamAV result is not Cyber Essentials evidence. Backups, disk encryption, logging, website TLS and secrets in repos are not requirements there and name none. The ISO 27001 and GDPR lists are typed from memory. A control list is marked
 unreviewed: this is evidence, not a certification.
@@ -55,7 +59,7 @@ would have said is lost, so in that report no control reads `pass` and each fram
 | Folder | Files today |
 |---|---|
 | `judged/areas/` | one per area above |
-| `judged/hardening/` | `logging_audit`, `ssh_keys`, `ssh_server`, `sudoers`, `suid`, `sysctl` |
+| `judged/hardening/` | `auto_login`, `auto_updates`, `inbound_default`, `logging_audit`, `login_lockout`, `ssh_keys`, `ssh_server`, `sudoers`, `suid`, `sysctl` |
 | `judged/agentchecks/` | `claude_settings`, `envkeys`, `instructions`, `mcp` |
 | `judged/codestd/` | `cert_c`, `misra_c`, `shell` |
 | `judged/feeds/` | `kev` |

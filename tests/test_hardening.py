@@ -10,9 +10,12 @@ from judged.hardening import logging_audit, ssh_server, sudoers, suid, sysctl
 
 class Fake:
     """Everything an audit may touch, from a dict."""
-    def __init__(self, files=None, sysctls=None, cmds=None, dirs=None, services=None, init="systemd"):
+    def __init__(self, files=None, sysctls=None, cmds=None, dirs=None, services=None, init="systemd", tools=()):
         self.files, self.sysctls, self.cmds, self.dirs = files or {}, sysctls or {}, cmds or {}, dirs or {}
-        self.services, self.init = services, init
+        self.services, self.init, self.tools = services, init, tools
+
+    def which(self, tool):
+        return f"/usr/bin/{tool}" if tool in self.tools else None
 
     def service(self, units):
         if self.services is None:

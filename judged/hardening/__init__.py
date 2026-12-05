@@ -9,6 +9,7 @@ proved against exact inputs without the real machine. An audit that raises becom
 What an audit cannot read (no permission, no tool) is `unknown`, never `pass`."""
 import importlib
 import pkgutil
+import shutil
 from .. import inits
 import subprocess
 from pathlib import Path
@@ -17,6 +18,9 @@ from ..controls import Result
 
 
 class Env:
+    def which(self, tool: str):
+        return shutil.which(tool)
+
     def read(self, path: str) -> str:
         return Path(path).read_text(errors="replace")
 
