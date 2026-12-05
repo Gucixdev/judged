@@ -221,6 +221,13 @@ list names one (judged cannot tell whether you bought it). 90 days or less left:
 no control is named. A system judged cannot place in the list is `unknown`. Only the system itself is judged, not the applications.
 Leave it out with `feeds skip=endoflife`.
 
+## How likely a vulnerability gets exploited
+
+With `feeds` on, judged downloads the whole daily EPSS file from FIRST (about 3 MB, so the request does not say which vulnerabilities you
+have) and writes the highest probability of a package's CVEs next to its severity, `EPSS 0.21`. Among packages of the same severity the
+likelier one is listed first. It changes no status: no threshold here would be anything but a guess. The CISA list stays the one that
+turns a known exploited vulnerability into a `fail`. Leave it out with `feeds skip=epss`.
+
 ## Watching the official texts
 
 judged cannot turn a law or a scheme document into checks, and does not pretend to. It watches where they are published and says when

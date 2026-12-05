@@ -2,7 +2,7 @@
 
 Open work only, in the order it will be done. When something is finished it is not ticked here: it moves to [done.md](done.md). Anything typed from memory stays UNVERIFIED until checked against the official text.
 
-What each item costs when missed, and the order by money: [costs.md](costs.md). Online public lists (CISA KEV, EPSS, endoflife.date, SPDX licences, Certificate Transparency) cached as JSON under `<state>/feeds/`: KEV and endoflife.date are in, the rest are below.
+What each item costs when missed, and the order by money: [costs.md](costs.md). Online public lists (CISA KEV, EPSS, endoflife.date, SPDX licences, Certificate Transparency) cached as JSON under `<state>/feeds/`: KEV, EPSS and endoflife.date are in, the rest are below.
 
 **For bigger companies** (order of impact, same as in the README; the details are in the sections below)
 - [ ] Windows and macOS host checks (see Windows and macOS)
@@ -83,7 +83,6 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 - [ ] DKIM (needs selectors), MTA-STS, TLS-RPT, BIMI; SPF lookup-count limit
 
 **Online feeds** (plain GET of public lists, nothing about you is sent; cached JSON, stale cache used with a warning when offline)
-- [ ] EPSS scores (exploit probability) next to CVSS
 - [ ] endoflife.date beyond the operating system: runtimes, databases and containers found on the host (the list already holds them); Linux Mint, Rocky, Amazon Linux and FreeBSD `ID=` values are typed from memory
 - [ ] SPDX licence list: licence ids and OSI/deprecated flags instead of the hand-typed table
 - [ ] Certificate Transparency (crt.sh): certificates issued for your domains that you did not request; new subdomains

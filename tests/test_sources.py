@@ -6,7 +6,7 @@ from judged import areas, conf, feeds
 from judged.areas import feeds_area as f
 
 T = date(2026, 11, 25)
-ON = "feeds enabled=1 online=1 max_age_days=7 skip=kev,endoflife\n"                  # only the source under test
+ON = "feeds enabled=1 online=1 max_age_days=7 skip=kev,endoflife,epss\n"                  # only the source under test
 
 
 def watch(tmp_path, extra="", page=b"doc-v3-3.pdf doc-v3-3.pdf other", today=T, monkeypatch=None, cfg=ON):

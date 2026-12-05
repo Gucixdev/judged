@@ -44,12 +44,17 @@ def licence_of(pkg: tuple, get=get_json) -> str | None:
     return src.licence(eco, name, ver, get) if src else None
 
 
-def _vuln_line(pkg, ids, worst) -> str:
-    """name version (worst id, severity score, fix hint): the worst of the package's ids, the others only counted."""
+def likelihood(ids: list, aliases: dict, epss: dict) -> float | None:
+    """The highest EPSS probability among the CVEs of one package, None when the list names none of them."""
+    return max((epss[c] for i in ids for c in {i} | aliases.get(i, set()) if c in epss), default=None)
+
+
+def _vuln_line(pkg, ids, worst, chance=None) -> str:
+    """name version (worst id, severity score, EPSS, fix hint): the worst of the package's ids, the others only counted."""
     _, n, v = pkg
     i, lab, score, fixed = worst
     more = f", +{len(ids) - 1} more" if len(ids) > 1 else ""
-    return f"{n} {v} ({i} {lab.lower()}{f' {score}' if score is not None else ''}{more}; " + (f"fixed in {fixed}, loose version order" if fixed else "no fixed version listed above yours") + ")"
+    return f"{n} {v} ({i} {lab.lower()}{f' {score}' if score is not None else ''}{more}; " + (f"EPSS {chance:.2f}; " if chance is not None else "") + (f"fixed in {fixed}, loose version order" if fixed else "no fixed version listed above yours") + ")"
 
 
 def exploited(name: str, hit: dict, aliases: dict, kev: dict | None, limit: int) -> Result:
@@ -72,7 +77,7 @@ def exploited(name: str, hit: dict, aliases: dict, kev: dict | None, limit: int)
 
 
 def project(root: str, deny: list, max_lookups: int = 300, post=post_json, get=get_json, waived: list | None = None, max_vuln_details: int = 40,
-            today: date | None = None, seen: set | None = None, kev: dict | None = None) -> list:
+            today: date | None = None, seen: set | None = None, kev: dict | None = None, epss: dict | None = None) -> list:
     name = Path(root).expanduser().name
     files = lockfiles.find(root)
     if not files:
@@ -100,8 +105,9 @@ def project(root: str, deny: list, max_lookups: int = 300, post=post_json, get=g
             vulninfo.details(waived_only, get, max_vuln_details, aliases)
         rank = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1}
         worst = {p: max(rows, key=lambda r: rank.get(r[1], 0)) for p, rows in info.items()}
-        order = sorted(hit, key=lambda p: -rank.get(worst[p][1], 0))
-        ev = "; ".join(_vuln_line(p, hit[p], worst[p]) for p in order[:5]) + (f"; (+{len(order) - 5} more)" if len(order) > 5 else "")
+        chance = {p: likelihood(hit[p], aliases, epss or {}) for p in hit}
+        order = sorted(hit, key=lambda p: (-rank.get(worst[p][1], 0), -(chance[p] or 0)))     # among equals, the likelier one first
+        ev = "; ".join(_vuln_line(p, hit[p], worst[p], chance[p]) for p in order[:5]) + (f"; (+{len(order) - 5} more)" if len(order) > 5 else "")
         note = f"; waived: {'; '.join(accepted[:3])}" + (f" (+{len(accepted) - 3} more)" if len(accepted) > 3 else "") if accepted else ""
         bad = [p for p in hit if rank.get(worst[p][1], 0) >= 3]
         cut = [f"severity looked up for the first {max_vuln_details} ids only"] if sum(len(v) for v in hit.values()) > max_vuln_details else []
