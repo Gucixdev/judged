@@ -4,7 +4,7 @@
 
 | Done | Not done |
 |---|---|
-| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 553 unit tests (2026-12-05); `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 26 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
+| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 587 unit tests (2026-12-05); `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 26 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
 
 ## Done
 
@@ -93,3 +93,5 @@ Finished and checked, newest groups last. Each line says how it was checked.
 - [x] README starts with what judged is; the open question about SSH and GPG checks is a TODO line
 - [x] CISA exploited list end to end on live data (2026-12-05, scratch config): list downloaded, a made-up project pinning `react-server-dom-webpack` 19.0.0 gives `deps.proj.exploited` fail with CVE-2025-55182. Feeds tests mutated: 13 of 17, the rest only move the size limit, the timeout or a text cut
 - [x] Four more Cyber Essentials audits (`login_lockout`, `auto_login`, `auto_updates`, `inbound_default`) for `cfg-unlock-guessing`, `acc-guessing`, `cfg-unlock`, `cfg-authenticate`, `upd-automatic`, `fw-inbound-default`; 11 of 31 requirements now have a check. Tests first with made-up files; run for real on CachyOS (SDDM, pam_faillock, pacman, ufw). Keys checked in pam_faillock.c, faillock.conf(5), sddm.conf(5), gdm-settings-keys.h, the LightDM, greetd, dnf, dnf5 and firewalld documentation; apt never checked beyond memory
+- [x] Operating system support (`os.supported`, Cyber Essentials `upd-supported`): endoflife.date list as a feed, tests first for the shapes of the list and the date edges; run for real on live data (this CachyOS machine: rolling, `na`; the downloaded list placed made-up os-release files of 11 distributions; the first live download failed because most releases lack the extended support field, now a test)
+- [x] `./e2e` failed now and then at the certbot renewal: Pebble rejects 5% of good nonces on purpose and certbot retries only once; switched off in the scenario (`PEBBLE_WFE_NONCEREJECT=0`), then three runs in a row held all claims

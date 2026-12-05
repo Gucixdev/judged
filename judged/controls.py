@@ -33,6 +33,7 @@ M_LOCKOUT = _ce(M_AUTHENTICATION, "acc-guessing", "cfg-unlock-guessing")
 M_SIGNIN = _ce(M_AUTHENTICATION, "cfg-unlock", "cfg-authenticate")
 M_AUTO_UPDATES = _ce(M_VULN, "upd-automatic")
 M_INBOUND = _ce(M_FIREWALL, "fw-inbound-default")
+M_SUPPORTED = _ce(M_VULN, "upd-supported")
 
 
 def load_frameworks(path: Path | None = None) -> dict:

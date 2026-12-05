@@ -2,7 +2,7 @@
 
 Open work only, in the order it will be done. When something is finished it is not ticked here: it moves to [done.md](done.md). Anything typed from memory stays UNVERIFIED until checked against the official text.
 
-What each item costs when missed, and the order by money: [costs.md](costs.md). Online public lists (CISA KEV, EPSS, endoflife.date, SPDX licences, Certificate Transparency) cached as JSON under `<state>/feeds/`: KEV is in, the rest are below.
+What each item costs when missed, and the order by money: [costs.md](costs.md). Online public lists (CISA KEV, EPSS, endoflife.date, SPDX licences, Certificate Transparency) cached as JSON under `<state>/feeds/`: KEV and endoflife.date are in, the rest are below.
 
 **For bigger companies** (order of impact, same as in the README; the details are in the sections below)
 - [ ] Windows and macOS host checks (see Windows and macOS)
@@ -17,7 +17,7 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 - [ ] More Cyber Essentials evidence, each only if it can be measured honestly: screen lock (per desktop), application allow listing on Linux (fapolicyd or similar: an active service is not yet a list somebody approved)
 - [ ] Sign-in and update audits on real machines: apt, dnf, GDM, LightDM, greetd, firewalld were tested on made-up files only; PAM stacks that lock out in an included file are read as no lockout
 - [ ] More watched sources: UK acts (no stable marker found yet in the legislation.gov.uk feed), authority guidance (EDPB, UODO), EUR-Lex corrigenda, the Polish NIS2 act
-- [ ] SPDX licence list, endoflife.date (both answered on 2026-11-25): wire into the checks (listed under Online feeds)
+- [ ] SPDX licence list (answered on 2026-11-25): wire into the checks (listed under Online feeds)
 
 **Expiry and renewal**
 - [ ] Decide: SSH and GPG key checks may belong in a separate watching tool (watchdog) rather than here; judged is first of all the legal one. Until decided they stay
@@ -84,7 +84,7 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 
 **Online feeds** (plain GET of public lists, nothing about you is sent; cached JSON, stale cache used with a warning when offline)
 - [ ] EPSS scores (exploit probability) next to CVSS
-- [ ] endoflife.date: product and version past or near end of life, for the OS, runtimes and containers found on the host
+- [ ] endoflife.date beyond the operating system: runtimes, databases and containers found on the host (the list already holds them); Linux Mint, Rocky, Amazon Linux and FreeBSD `ID=` values are typed from memory
 - [ ] SPDX licence list: licence ids and OSI/deprecated flags instead of the hand-typed table
 - [ ] Certificate Transparency (crt.sh): certificates issued for your domains that you did not request; new subdomains
 

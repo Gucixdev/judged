@@ -213,6 +213,14 @@ Three results: the newest backup is not older than `max_age_hours`; the newest b
 
 A link that cannot be followed for permission is `unknown`, never "broken" and never "fine". **judged only reports.** It never repairs, replaces or deletes a link: fixing is the job of a tool that is allowed to change things (a separate tool; such a tool may call judged, never the other way round).
 
+## Operating system support
+
+With `feeds` on, judged downloads the whole [endoflife.date](https://endoflife.date) list (about 3 MB, so the request does not say which
+system you run) and looks up `ID` and `VERSION_ID` from /etc/os-release. Support ended: `fail`, with the extended support date when the
+list names one (judged cannot tell whether you bought it). 90 days or less left: `warn`. A rolling release has no end date: `na`, and
+no control is named. A system judged cannot place in the list is `unknown`. Only the system itself is judged, not the applications.
+Leave it out with `feeds skip=endoflife`.
+
 ## Watching the official texts
 
 judged cannot turn a law or a scheme document into checks, and does not pretend to. It watches where they are published and says when

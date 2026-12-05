@@ -7,6 +7,7 @@ judged/areas/assurance_area.py	notapplicable.{fw}.{cid}	{fw: [cid]}
 judged/areas/assurance_area.py	{kind}.{name.lower().replace(' ', '-')}	maps
 judged/areas/feeds_area.py	<rid>	-
 judged/areas/feeds_area.py	feeds.{feed.NAME}	-
+judged/areas/os_support.py	os.supported	maps
 judged/areas/secrets_area.py	secrets.identity.coverage	M_SECRETS
 judged/backup.py	backup.config	M_BACKUP
 judged/backup.py	backup.coverage	M_BACKUP
