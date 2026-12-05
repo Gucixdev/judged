@@ -14,7 +14,12 @@ HELP = {
 }
 
 
-def build(results: list, only: str | None = None, today: date | None = None) -> str:
+def _open(r, since: dict, today: date) -> str:
+    days = (today - date.fromisoformat(since[r.id])).days if r.status in ("fail", "warn") and r.id in since else 0
+    return f" (open {days} days)" if days > 0 else ""
+
+
+def build(results: list, only: str | None = None, today: date | None = None, since: dict | None = None) -> str:
     today = today or date.today()
     n = {s: sum(1 for r in results if r.status == s) for s in ("fail", "warn", "unknown", "pass", "na")}
     out = [f"# Security and compliance report\n\n_{today}. Machine checks, and what people stated where marked (statement)._\n",
@@ -24,7 +29,7 @@ def build(results: list, only: str | None = None, today: date | None = None) -> 
         if not rows:
             continue
         out.append(f"## {HEAD[status]} ({len(rows)})\n\n_{HELP[status]}_\n")
-        out += [f"- **{r.title}**: {r.evidence}" for r in sorted(rows, key=lambda r: r.title)]
+        out += [f"- **{r.title}**: {r.evidence}{_open(r, since or {}, today)}" for r in sorted(rows, key=lambda r: r.title)]
         out.append("")
     if n["pass"]:
         out.append(f"## Fine ({n['pass']})\n\n" + ", ".join(sorted(r.title + " (statement)" * r.attested for r in results if r.status == "pass")) + "\n")

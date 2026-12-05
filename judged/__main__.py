@@ -19,7 +19,7 @@ from pathlib import Path
 
 import glob
 from .secrets import M_SECRETS
-from . import report, checks, conf, controls, core, host, mail, net, notify, licences, obligations, renew, rules, secrets, web, deps, sandbox, containers, malware, waivers, areas, sbom, integrity, links, statement
+from . import age, report, checks, conf, controls, core, host, mail, net, notify, licences, obligations, renew, rules, secrets, web, deps, sandbox, containers, malware, waivers, areas, sbom, integrity, links, statement
 
 
 def xdg(var: str, fallback: str) -> Path:
@@ -103,12 +103,14 @@ def report_dir() -> Path:
 def audit(cfg_path: Path, only: str | None, as_json: bool, report_to: str | None = None, notify_report: bool = False, soa: bool = False) -> int:
     """Collect machine evidence and roll it up into framework controls."""
     cfg = load(cfg_path)
-    results = areas.run_all(cfg, areas.Ctx(date.today(), xdg("XDG_STATE_HOME", ".local/state") / "judged"))
+    state_dir = xdg("XDG_STATE_HOME", ".local/state") / "judged"
+    results = areas.run_all(cfg, areas.Ctx(date.today(), state_dir))
+    since = age.remember(results, state_dir / "findings.json", date.today())
     delivered = True
     if notify_report and not report_to:
         report_to = AUTO_REPORT
     if report_to:
-        text = report.build(results, only)
+        text = report.build(results, only, since=since)
         if report_to == AUTO_REPORT:
             where = report.save(text, report_dir(), results=results)
         else:

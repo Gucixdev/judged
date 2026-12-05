@@ -9,7 +9,7 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 - [ ] One view of many machines: collect the `audit` reports of a fleet, group by owner, show what got worse
 - [ ] SOC 2, more ISO 27001 Annex A ids, NIS2 Art. 21, DORA (see Inspirations)
 - [ ] Cloud accounts, access reviews, offboarding, MFA evidence
-- [ ] Days open per finding, `judged incident start TIME`, supplier questionnaire (see Inspirations)
+- [ ] Time to fix per owner, `judged incident start TIME`, supplier questionnaire (see Inspirations)
 
 **Certification and official texts**
 - [ ] Cyber Essentials: a person (or an assessor) compares the 31 lines in `catalog.conf` with the NCSC text; then `reviewed` for framework lists, so the UNREVIEWED mark can go away (a `framework` line has no such key yet)
@@ -121,7 +121,7 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 - [ ] Paperwork audits as a whole, next to the machine evidence
 
 **Inspirations (2026-11-25)** (from [inspirations.md](inspirations.md); matches for cairn, compAI, trustwatch and expiryradar are guesses, see there; AGPL sources are technique only, MIT sources may be copied with the notice)
-- [ ] First-seen date per finding kept in the state folder, and "days open" in the report; a high or critical finding open more than 14 days is a `fail` for Cyber Essentials (security-controls-metrics, e8mate). Mean time to fix and overdue count per owner come after that
+- [ ] Mean time to fix and overdue count per owner, from the first-seen dates (security-controls-metrics, e8mate)
 - [ ] Controls added to `catalog.conf` with ids from the official texts and a map from the checks that already exist: SOC 2 trust criteria (CC6 access, CC7 operations, A1 backup), more ISO 27001 Annex A ids, NIS2 Art. 21 measures, DORA; mark all `unverified` (probo)
 - [ ] NIST CSF 2.0 and CIS Controls v8 as extra mapping targets for `maps=` (security-controls-metrics)
 - [ ] ASD Essential Eight as a framework (`--framework e8`): the eight strategies with maturity level 1 checks; maturity per strategy = highest level whose checks all pass, overall = lowest; ASD outcome names mapped to judged statuses; text typed from the ASD maturity model, `unverified` until read (e8mate)

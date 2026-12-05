@@ -105,6 +105,9 @@ your intent are `warn`, so the warnings are yours to decide and the failures are
 
 `judged audit --report` writes `raport.md` (or `--report FILE`): counts first, then "Fix first", "Look at these", "Could not be checked", the fine items, then the per-framework tables. Written for people who are not admins; unknown is never shown as fine. HTML is not built yet.
 
+Every audit dates a `fail` or `warn` the first time it sees it (`findings.json` in the state folder) and the report adds "(open 12 days)".
+A pass or n/a closes the finding; `unknown` does not.
+
 ## One config, nothing implied
 
 Every option of every section must be written in the config, as `1`/`0` or `true`/`false`, a path, a number or a list (empty after `=`

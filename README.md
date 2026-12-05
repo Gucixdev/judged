@@ -73,7 +73,7 @@ has reviewed any of them, so nothing open does not mean you will pass.
 ## For bigger companies: planned, not built
 
 By impact, as an opinion ([docs/todo.md](docs/todo.md)): Windows and macOS checks; one view of many machines; SOC 2, more
-ISO 27001, NIS2, DORA; cloud accounts, access reviews, MFA; days open per finding and incident deadlines.
+ISO 27001, NIS2, DORA; cloud accounts, access reviews, MFA; time to fix per owner and incident deadlines.
 
 ## Config
 
