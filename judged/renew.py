@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 
 from . import net, renewers
 
+SETTLE, PAUSE = 15.0, 0.5                                   # seconds given to a service to serve the new certificate, and between looks
+
 
 def min_when_days(step_hours: float, retries: int, safety_days: float = 3.0) -> int:
     """Smallest whole `when_days` that survives `retries` failed attempts, each `step_hours` apart, and still has
@@ -41,6 +43,22 @@ def served(e: dict) -> tuple:
     ts = net.ssl.cert_time_to_seconds(f["cert"]["notAfter"])
     life = (ts - net.ssl.cert_time_to_seconds(f["cert"]["notBefore"])) / 86400
     return ts, (ts - time.time()) / 86400, life
+
+
+def settled(e: dict, before: float) -> tuple:
+    """served() after a reload. A reload or restart often returns before the service is ready: for a moment it refuses connections
+    or still shows the old certificate. Looks again until the certificate changed or SETTLE seconds have passed."""
+    end = time.monotonic() + SETTLE
+    while True:
+        late = time.monotonic() >= end
+        try:
+            got = served(e)
+            if got[0] > before or late:
+                return got
+        except (OSError, ValueError, KeyError, net.ssl.SSLError):
+            if late:
+                raise
+        time.sleep(PAUSE)
 
 
 def lifetime_hint(lifetime_days: float, when_days: float) -> str:
@@ -84,7 +102,7 @@ def renew_one(e: dict, last_attempt: float | None, dry: bool, now: float | None 
         if r.returncode != 0:
             return "failed", f"renewed but reload failed (exit {r.returncode}): {(r.stderr or r.stdout)[-200:].strip()}", True
     try:
-        after, days2, life2 = served(e)
+        after, days2, life2 = settled(e, before)
     except (OSError, ValueError, KeyError, net.ssl.SSLError) as ex:
         return "failed", f"renewed but the service no longer serves a valid certificate: {ex}", True
     if after <= before:

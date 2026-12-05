@@ -4,7 +4,7 @@
 
 | Done | Not done |
 |---|---|
-| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 600 unit tests (2026-12-05); `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 26 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
+| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 607 unit tests (2026-12-05); `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 26 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
 
 ## Done
 
@@ -97,3 +97,4 @@ Finished and checked, newest groups last. Each line says how it was checked.
 - [x] `./e2e` failed now and then at the certbot renewal: Pebble rejects 5% of good nonces on purpose and certbot retries only once; switched off in the scenario (`PEBBLE_WFE_NONCEREJECT=0`), then three runs in a row held all claims
 - [x] EPSS probability next to CVSS in the dependency vulnerabilities, equal severities ordered by it; damaged, oversized and wrongly shaped downloads refused (tests first for those); run live on 2026-12-05: 419565 CVEs, 11 MB cache read in 0.2 s, a made-up project shows `react-server-dom-webpack` 19.0.0 with EPSS 1.00 above `lodash` 4.17.15 with 0.21
 - [x] GDPR and ISO 27001 controls need a person's statement to pass, as Cyber Essentials already did (owner's decision, 2026-12-05); before, a firewall and an encrypted disk could turn Art. 32 into `pass`. Measurements still fail a control
+- [x] renewal no longer reports `failed` when the service needs a moment after reload: a refused connection or the old certificate is looked at again for 15 s. Found by `./e2e` failing at random on 2026-12-05 (connect refused right after the restarted test server); tests for both cases and for a service that never comes good

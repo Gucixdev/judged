@@ -19,7 +19,8 @@ def test_decide():
 
 
 @pytest.mark.skipif(not shutil.which("openssl"), reason="openssl needed")
-def test_renew_end_to_end(tmp_path):
+def test_renew_end_to_end(tmp_path, monkeypatch):
+    monkeypatch.setattr(renew, "SETTLE", 0.5)                            # the cases that deploy nothing need not wait long
     cert, key = tmp_path / "c.pem", tmp_path / "k.pem"
 
     def issue(days):
@@ -140,3 +141,35 @@ def test_renew_line_without_cmd_is_a_config_error():
     from judged import conf
     with pytest.raises(conf.ConfError, match="needs cmd"):
         conf.parse("renew example.org port=443")
+
+
+OLD, NEW = (1000.0, 3.0, 90.0), (9000.0, 90.0, 90.0)             # what served() returns: notAfter, days left, lifetime
+
+
+def _renewal(monkeypatch, *after):
+    """One due renewal whose reload returns before the service is ready: `after` is what it serves then, the last one for good."""
+    seen = [OLD, *after]
+
+    def served(e):
+        got = seen.pop(0) if len(seen) > 1 else seen[0]
+        if isinstance(got, Exception):
+            raise got
+        return got
+
+    monkeypatch.setattr(renew, "served", served)
+    monkeypatch.setattr(renew, "SETTLE", 0.3)
+    monkeypatch.setattr(renew, "PAUSE", 0.01)
+    return renew.renew_one({"host": "h", "cmd": ["acme"], "reload": ["reload"]}, None, dry=False,
+                           run=lambda *a, **k: subprocess.CompletedProcess(a, 0, "", ""))
+
+
+@pytest.mark.parametrize("meanwhile", [ConnectionRefusedError(111, "Connection refused"), OLD])
+def test_a_service_that_needs_a_moment_after_reload_is_not_a_failed_renewal(monkeypatch, meanwhile):
+    status, msg, _ = _renewal(monkeypatch, meanwhile, meanwhile, NEW)
+    assert status == "renewed", msg
+
+
+@pytest.mark.parametrize("for_good, said", [(ConnectionRefusedError(111, "Connection refused"), "no longer serves"), (OLD, "did not change")])
+def test_a_service_that_never_comes_good_still_fails(monkeypatch, for_good, said):
+    status, msg, tried = _renewal(monkeypatch, for_good)
+    assert status == "failed" and said in msg and tried

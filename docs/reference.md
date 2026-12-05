@@ -35,7 +35,8 @@ with no machine evidence is reported as `manual`, never as passed. This is evide
 
 judged does not speak ACME. For each `[[renew]]` entry it reads the served certificate, and when fewer than
 `when_days` are left it runs your command (certbot, lego, acme.sh, a script), runs `reload`, then reads the served
-certificate again: if it did not change, that is a failure and an alert, whatever the command's exit code said.
+certificate again: if it did not change, that is a failure and an alert, whatever the command's exit code said. A reload often returns
+before the service is ready, so for up to 15 s a refused connection or the old certificate is looked at again before it counts.
 Retries are spaced by `min_interval_hours` (default 6). `cafile` lets it check hosts behind a private CA.
 
 ## When it cannot look
