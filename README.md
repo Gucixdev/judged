@@ -63,8 +63,8 @@ changes; a failed delivery is tried again. Secret values are never printed, only
 ## Certification
 
 judged measures what a machine can, records what people did, lists what is open (`audit --framework ce --soa`) and alerts before
-reviews and certificates run out. A Cyber Essentials requirement covers every device in scope and judged measures one, so a
-measurement can fail it but a pass needs your statement; `judged config reviews` prints one `review` line per requirement to fill
+reviews and certificates run out. A control covers far more than the machine judged measures, so in all three lists a
+measurement can fail it but a pass needs your statement; `judged config reviews` prints one `review` line per control to fill
 in. It issues no certificate: a certification body does (for Cyber Essentials, [licensed by
 IASME](https://iasme.co.uk/articles/what-is-the-role-of-certification-bodies-when-certifying-to-cyber-essentials/)). Cyber
 Essentials is 31 requirement lines in judged's own words (NCSC v3.3), ISO 27001 and GDPR are short lists, and no person or assessor

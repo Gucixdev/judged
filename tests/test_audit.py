@@ -77,6 +77,6 @@ def test_a_cyber_essentials_requirement_never_passes_on_a_measurement_alone():
     assert status(measured("pass"), said("warn")) == "warn"
     assert status(measured("pass"), said("na")) == "manual"     # an exclusion is not a pass for what is still measured
     report = controls.markdown({"ce": fw}, [measured("pass")])
-    assert "A measurement can fail a requirement" in report and "| manual | m: " in report
+    assert "A measurement can fail it" in report and "| manual | m: " in report
 
 

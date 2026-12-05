@@ -116,6 +116,9 @@ def test_a_processing_agreement_reaches_art_28_and_a_hosting_contract_does_not(w
     world.write(f"contract Hosting {day(400)} type=contract\n")
     assert "| manual |" in row(world.run("audit", "--framework", "gdpr").stdout, "art28")
     world.write(f"contract Mailer {day(400)} type=dpa owner=anna\n")
+    got = row(world.run("audit", "--framework", "gdpr").stdout, "art28")
+    assert "| manual |" in got and "dpa Mailer" in got                    # one agreement in date does not show every processor has one
+    world.write(f"contract Mailer {day(400)} type=dpa owner=anna\nreview processors months=12 last={day(0)} owner=anna proof=TICKET-1 maps=gdpr:art28\n")
     assert "| pass |" in row(world.run("audit", "--framework", "gdpr").stdout, "art28")
     world.write(f"contract Mailer {day(-1)} type=dpa\n")
     assert "| fail |" in row(world.run("audit", "--framework", "gdpr").stdout, "art28")

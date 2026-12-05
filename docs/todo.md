@@ -13,7 +13,6 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 
 **Certification and official texts**
 - [ ] Cyber Essentials: a person (or an assessor) compares the 31 lines in `catalog.conf` with the NCSC text; then `reviewed` for framework lists, so the UNREVIEWED mark can go away (a `framework` line has no such key yet)
-- [ ] ISO 27001 and GDPR: should such a control pass only with a person's statement, as in Cyber Essentials (`confirm=yes`)? Today measurements alone can turn Art. 32 into `pass`
 - [ ] More Cyber Essentials evidence, each only if it can be measured honestly: screen lock (per desktop), application allow listing on Linux (fapolicyd or similar: an active service is not yet a list somebody approved)
 - [ ] Sign-in and update audits on real machines: apt, dnf, GDM, LightDM, greetd, firewalld were tested on made-up files only; PAM stacks that lock out in an included file are read as no lockout
 - [ ] More watched sources: UK acts (no stable marker found yet in the legislation.gov.uk feed), authority guidance (EDPB, UODO), EUR-Lex corrigenda, the Polish NIS2 act

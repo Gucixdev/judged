@@ -235,7 +235,7 @@ No options.
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `confirm` | bool | no | a control of this framework passes only with a passing `review` or `certification` among its evidence; measurements alone leave it `manual` (set for `ce`) |
+| `confirm` | bool | no | a control of this framework passes only with a passing `review` or `certification` among its evidence; measurements alone leave it `manual` (set for all three shipped lists) |
 
 ### `control FRAMEWORK ID TITLE` line
 

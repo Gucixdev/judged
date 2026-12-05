@@ -42,7 +42,7 @@ def test_comments_continuation_and_merge():
 def test_catalog_matches_what_the_toml_files_held():
     fw = controls.load_frameworks()
     assert set(fw) == {"ce", "gdpr", "iso27001"} and len(fw["ce"]["controls"]) == 31
-    assert fw["ce"]["confirm"] is True and "confirm" not in fw["gdpr"] and "confirm" not in fw["iso27001"]
+    assert all(f["confirm"] is True for f in fw.values())                # no shipped list lets a machine alone pass a control
     # a config that adds its own control to ce must not switch the confirm rule off
     own = conf.parse("framework ce 'Cyber Essentials'\ncontrol ce my-extra 'Mine'")
     merged = conf.merge(conf.catalog(), own)["frameworks"]["ce"]
@@ -53,3 +53,14 @@ def test_catalog_matches_what_the_toml_files_held():
     cra = next(o for o in cat if o["id"] == "cra-vuln")
     assert cra["kind"] == "event" and "24 h" in cra["deadline"] and cra["region"] == ["EU"]
     assert all("reviewed" not in o for o in cat)                 # nothing is reviewed yet: all print [UNREVIEWED]
+
+
+@pytest.mark.parametrize("key, cid", [("ce", "fw-inbound-default"), ("gdpr", "art32"), ("iso27001", "A.8.20")])
+def test_measurements_alone_pass_no_shipped_control_but_still_fail_it(key, cid):
+    fw = {key: controls.load_frameworks()[key]}
+    def status(*results):
+        return {row[0]: row[2] for row in controls.assemble(key, fw[key], list(results))}[cid]
+    fine = controls.Result("m", "m", "pass", "x", {key: [cid]})
+    said = controls.Result("p", "p", "pass", "x", {key: [cid]}, attested=True)
+    assert status(fine) == "manual" and status(fine, said) == "pass"
+    assert status(controls.Result("m", "m", "fail", "x", {key: [cid]}), said) == "fail"

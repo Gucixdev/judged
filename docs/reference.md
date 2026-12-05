@@ -250,9 +250,10 @@ and their dates alert through `check` and `run` like any expiry. A control whose
 `pass (statements only)`; one failing measurement still fails it. `notapplicable FRAMEWORK CONTROL owner= reason=` takes a control out of scope; it
 never hides a finding mapped to that control.
 
-Cyber Essentials has one control per requirement and `confirm=yes`: a requirement covers every device and service in scope while judged
-measures one machine, so a measurement can fail it and a pass also needs your statement. `judged config reviews` prints a `review` line
-per requirement with its text above it (`--framework iso27001` does the same for another list). Save it to a file, `include` that file
+All three shipped lists (Cyber Essentials, GDPR, ISO 27001) carry `confirm=yes`: a control covers far more than one machine, and whether
+measures are adequate is a person's judgement, so a measurement can fail a control and a pass also needs your statement. Without one a
+control with nothing wrong reads `manual`. `judged config reviews` prints a `review` line per control with its text above it
+(`--framework ce` for one list only). Save it to a file, `include` that file
 in your config, then set `last=`, `owner=` and `proof=` as you go through it; until then each line fails as never done. A requirement
 that does not apply (`mal-allowlist` when you use anti-malware software on Windows or macOS) takes `notapplicable` instead.
 

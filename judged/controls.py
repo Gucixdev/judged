@@ -52,8 +52,8 @@ def assemble(key: str, fw: dict, results: list) -> list:
     return rows
 
 
-CONFIRM_NOTE = ("_A requirement covers every device and service in scope; judged measures the machine it runs on. A measurement can fail a "
-                "requirement, a pass also needs a person's statement (`judged config reviews` prints them)._")
+CONFIRM_NOTE = ("_A control covers far more than the machine judged runs on. A measurement can fail it, a pass also needs a person's statement "
+                "(`judged config reviews` prints a line per control to fill in)._")
 STATUSES = ("pass", "warn", "fail", "unknown", "manual", "n/a")
 
 

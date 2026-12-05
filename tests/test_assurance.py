@@ -103,10 +103,15 @@ def test_the_report_and_its_json_keep_a_statement_apart_from_a_measurement():
 
 
 def test_the_printed_review_list_has_one_line_per_requirement_and_passes_only_when_filled_in():
-    ce = conf.catalog()["frameworks"]["ce"]["controls"]
-    text = conf.reviews(conf.catalog()["frameworks"])
+    fws = conf.catalog()["frameworks"]
+    ce = fws["ce"]["controls"]
+    every = conf.parse(conf.reviews(fws))
+    assert [e["maps"] for e in every["item"]] == [{k: [cid]} for k, fw in fws.items() for cid in fw["controls"]]
+    own = {**fws, "mine": {"name": "Mine", "controls": {"1": "One"}}}                    # a list without confirm is left out
+    assert "mine:" not in conf.reviews(own) and "maps=mine:1" in conf.reviews(own, "mine")
+    text = conf.reviews(fws, "ce")
     cfg = conf.parse(text)
-    assert [e["maps"] for e in cfg["item"]] == [{"ce": [cid]} for cid in ce]            # only frameworks that need statements
+    assert [e["maps"] for e in cfg["item"]] == [{"ce": [cid]} for cid in ce]
     assert {r.status for r in run(text)} == {"fail"}                                     # nothing was done yet
     results = run(text.replace("months=12 owner= proof=", f"months=12 last={T} owner=anna proof=TICKET-1"))
     assert {r.status for r in results} == {"pass"}
