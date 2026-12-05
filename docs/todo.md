@@ -2,7 +2,7 @@
 
 Open work only, in the order it will be done. When something is finished it is not ticked here: it moves to [done.md](done.md). Anything typed from memory stays UNVERIFIED until checked against the official text.
 
-What each item costs when missed, and the order by money: [costs.md](costs.md). Online public lists (CISA KEV, EPSS, endoflife.date, SPDX licences, Certificate Transparency) cached as JSON under `<state>/feeds/`: KEV, EPSS, endoflife.date and SPDX are in, the rest are below.
+What each item costs when missed, and the order by money: [costs.md](costs.md). Online public lists (CISA KEV, EPSS, endoflife.date, SPDX licences, Certificate Transparency) cached as JSON under `<state>/feeds/`: KEV, EPSS, endoflife.date and SPDX are in; Certificate Transparency is asked per domain (`ct`).
 
 **For bigger companies** (order of impact, same as in the README; the details are in the sections below)
 - [ ] Windows and macOS host checks (see Windows and macOS)
@@ -21,7 +21,6 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 - [ ] Decide: SSH and GPG key checks may belong in a separate watching tool (watchdog) rather than here; judged is first of all the legal one. Until decided they stay
 - [ ] Built-in ACME backend through the `acme` library (RFC 8555, HTTP-01 and DNS-01); Pebble is already in `./e2e`, so only the code is missing
 - [ ] DNSSEC chain validation and DS/DNSKEY expiry (RRSIG validity)
-- [ ] Certificate Transparency watch (crt.sh): certificates issued for your domains that you did not request
 
 **AI agents**
 - [ ] Agents, next: inventory of AI providers a project uses (lockfiles and endpoint hosts) against an `approved` list, cross-checked with a DPA contract (Art. 28); EU AI Act duties as `unverified` catalog entries; Codex, Gemini CLI, Windsurf and Claude Desktop config paths (formats assumed, files not on this machine); MCP tool descriptions with hidden instructions need the servers running, so they are not read
@@ -82,7 +81,6 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 
 **Online feeds** (plain GET of public lists, nothing about you is sent; cached JSON, stale cache used with a warning when offline)
 - [ ] endoflife.date beyond the operating system: runtimes, databases and containers found on the host (the list already holds them); Linux Mint, Rocky, Amazon Linux and FreeBSD `ID=` values are typed from memory
-- [ ] Certificate Transparency (crt.sh): certificates issued for your domains that you did not request; new subdomains
 
 **Windows and macOS** (most staff machines at a company run these, so this is high priority)
 - [ ] Find out what already works off Linux: expiry (certificates, domains, contracts), web checks, secrets and e-mail scan, dependency and licence audit, notifications are plain Python and should run; list what breaks (paths such as `/proc`, `/etc`, `~/.config`, file modes, `which`)

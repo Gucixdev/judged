@@ -236,6 +236,14 @@ that is neither OSI approved nor FSF free (`CC-BY-3.0`, many one-off variants) i
 licence families, so permissive, copyleft and restricted still come from judged's own table. A package you have read and name in
 `licences reviewed_packages=` is not listed again. Leave it out with `feeds skip=spdx`.
 
+## Certificate Transparency
+
+Every publicly trusted certificate is entered in public logs. With `ct domains=example.org issuers=Encrypt`, judged asks crt.sh for the
+unexpired ones: a certificate from a CA you did not name is `warn` and `check`/`run` alert on it once; a name never seen before is
+alerted too (the first sight is only remembered). judged cannot know which certificates you asked for, so one from your usual CA passes
+unless its name is new. crt.sh is a free service and often answers with an error: then the result is `unknown`, a copy older than a day is
+`warn`, and the second failed pass in a row is said. Nothing is revoked or changed.
+
 ## Watching the official texts
 
 judged cannot turn a law or a scheme document into checks, and does not pretend to. It watches where they are published and says when

@@ -4,7 +4,7 @@
 
 | Done | Not done |
 |---|---|
-| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 633 unit tests (2026-12-05); `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 26 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
+| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 652 unit tests (2026-12-05); `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 26 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
 
 ## Done
 
@@ -99,3 +99,4 @@ Finished and checked, newest groups last. Each line says how it was checked.
 - [x] GDPR and ISO 27001 controls need a person's statement to pass, as Cyber Essentials already did (owner's decision, 2026-12-05); before, a firewall and an encrypted disk could turn Art. 32 into `pass`. Measurements still fail a control
 - [x] renewal no longer reports `failed` when the service needs a moment after reload: a refused connection or the old certificate is looked at again for 15 s. Found by `./e2e` failing at random on 2026-12-05 (connect refused right after the restarted test server); tests for both cases and for a service that never comes good
 - [x] SPDX licence list as a feed: a licence neither OSI approved nor FSF free is `warn`. The list has no families, so the hand table stays; comparing it with all 740 ids (list 3.29.0, 2026-12-05) found that `FSL-1.1-MIT`, `BSD-3-Clause-No-Military-License`, both `No-Nuclear-License` ids and `BSD-Protection` were read as permissive; fixed with tests. Deprecated ids are not reported
+- [x] Certificate Transparency watch through crt.sh (`ct domains= issuers=`): certificates from a CA you did not name, and names not seen before, are listed and alerted; a pass that cannot look forgets nothing. Parsed on a real crt.sh answer for `iana.org` (2026-12-05); crt.sh answered the first try and then 502 or nothing on the next five, which reads `unknown`

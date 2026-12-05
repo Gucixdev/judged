@@ -5,6 +5,7 @@ judged/agentchecks/mcp.py	agents.mcp.{label}	M_AGENTS
 judged/areas/__init__.py	area.{name}	M_CONFIG
 judged/areas/assurance_area.py	notapplicable.{fw}.{cid}	{fw: [cid]}
 judged/areas/assurance_area.py	{kind}.{name.lower().replace(' ', '-')}	maps
+judged/areas/ct_area.py	ct.{d}	M_CERT_WATCH
 judged/areas/feeds_area.py	<rid>	-
 judged/areas/feeds_area.py	feeds.{feed.NAME}	-
 judged/areas/os_support.py	os.supported	maps
