@@ -2,7 +2,7 @@
 
 Open work only, in the order it will be done. When something is finished it is not ticked here: it moves to [done.md](done.md). Anything typed from memory stays UNVERIFIED until checked against the official text.
 
-What each item costs when missed, and the order by money: [costs.md](costs.md). Online public lists (CISA KEV, EPSS, endoflife.date, SPDX licences, Certificate Transparency) cached as JSON under `<state>/feeds/`: first one (KEV) is written, wiring into deps and the rest are below.
+What each item costs when missed, and the order by money: [costs.md](costs.md). Online public lists (CISA KEV, EPSS, endoflife.date, SPDX licences, Certificate Transparency) cached as JSON under `<state>/feeds/`: KEV is in, the rest are below.
 
 **For bigger companies** (order of impact, same as in the README; the details are in the sections below)
 - [ ] Windows and macOS host checks (see Windows and macOS)
@@ -13,12 +13,13 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 
 **Certification and official texts**
 - [ ] Cyber Essentials: a person (or an assessor) compares the 31 lines in `catalog.conf` with the NCSC text; then `reviewed` for framework lists, so the UNREVIEWED mark can go away (a `framework` line has no such key yet)
-- [ ] Go through the ISO 27001 and GDPR maps the same way, one check at a time (today even the image format check counts as GDPR art32)
+- [ ] ISO 27001 and GDPR: should such a control pass only with a person's statement, as in Cyber Essentials (`confirm=yes`)? Today measurements alone can turn Art. 32 into `pass`
 - [ ] More Cyber Essentials evidence, each only if it can be measured honestly: firewall default policy for inbound, automatic updates switched on, auto-login and screen lock, guess limit on sign-in (PAM faillock), application allow listing on Linux (fapolicyd or similar)
 - [ ] More watched sources: UK acts (no stable marker found yet in the legislation.gov.uk feed), authority guidance (EDPB, UODO), EUR-Lex corrigenda, the Polish NIS2 act
 - [ ] SPDX licence list, endoflife.date (both answered on 2026-11-25): wire into the checks (listed under Online feeds)
 
 **Expiry and renewal**
+- [ ] Decide: SSH and GPG key checks may belong in a separate watching tool (watchdog) rather than here; judged is first of all the legal one. Until decided they stay
 - [ ] Built-in ACME backend through the `acme` library (RFC 8555, HTTP-01 and DNS-01); Pebble is already in `./e2e`, so only the code is missing
 - [ ] DNSSEC chain validation and DS/DNSKEY expiry (RRSIG validity)
 - [ ] Certificate Transparency watch (crt.sh): certificates issued for your domains that you did not request
@@ -81,12 +82,10 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 - [ ] DKIM (needs selectors), MTA-STS, TLS-RPT, BIMI; SPF lookup-count limit
 
 **Online feeds** (plain GET of public lists, nothing about you is sent; cached JSON, stale cache used with a warning when offline)
-- [ ] Wire KEV into `deps.project` and `areas/software.py`: `deps.<name>.exploited` fails when a vulnerable package's CVE is in KEV
 - [ ] EPSS scores (exploit probability) next to CVSS
 - [ ] endoflife.date: product and version past or near end of life, for the OS, runtimes and containers found on the host
 - [ ] SPDX licence list: licence ids and OSI/deprecated flags instead of the hand-typed table
 - [ ] Certificate Transparency (crt.sh): certificates issued for your domains that you did not request; new subdomains
-- [ ] Tests for the feeds package (injected fetch: fresh, stale, none, corrupt cache, atomic write, 30 MB limit) and mutation run
 
 **Windows and macOS** (most staff machines at a company run these, so this is high priority)
 - [ ] Find out what already works off Linux: expiry (certificates, domains, contracts), web checks, secrets and e-mail scan, dependency and licence audit, notifications are plain Python and should run; list what breaks (paths such as `/proc`, `/etc`, `~/.config`, file modes, `which`)
@@ -111,31 +110,20 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 - [ ] **Baseline** for an old code base: findings that existed at the start are shown as their own count next to the new ones, never dropped
 - [ ] **Safety and quality standards that require a coding standard** (evidence mapping only): ISO 26262 (road vehicles), IEC 61508 (functional safety), IEC 62304 (medical device software), DO-178C (airborne), ISO/IEC 25010 and ISO/IEC 5055 (source code quality measures), ISO/IEC 27034 and OWASP ASVS (application security), NIST SP 800-218 SSDF, SLSA, OpenSSF Scorecard
 - [ ] Rule texts: MISRA is a paid document (never shipped, user points at their copy); CERT and C++ Core Guidelines are free to read; record the licence of each rule source in its file header
-rust go python php java javascript typescript im wiecej jezykow pokryc tym lepiej 
+- [ ] The more languages covered the better: Rust, Go, Python, PHP, Java, JavaScript and TypeScript first
 
 
 **Delivery and platforms**
 - [ ] A real notification delivery test through any channel (needs a URL in `~/.config/judged/notify`, mode 600)
 - [ ] Let `judged.conf` add or override controls and duties (the parser reads `framework`, `control`, `duty` lines and `include rules/*.rules` works; the merge with the shipped catalog is covered for `control` only, `duty` and `framework` overrides are not tested)
 - [ ] Other Linux package managers and BSD (apt, dnf are written against documented formats; BSD untested)
-- [ ] Put the code in a git repo and push (not done, waiting for the go-ahead)
 
 
-# containers 
-
-podman docker flatpak proxmox distrobox
-judged powinien ogarniac kryptografie czy komunikacja jest bezpieczna czy jest p2p czy jakiejs zabezpieczenia 
-czy nie sa wystawione na atak czy podsluch szyfrowanie stron internetowych jest zgodne nie jest przestarzale i zgodne z standardem 
-i bazy danych rowniez XD w pelni skan czy wszystko gra audyty papierkowe etc XD 
-
-
-
-
-
-
-
-
-
+**Containers, cryptography, databases, paperwork**
+- [ ] Containers beyond Podman, Docker and Flatpak: Proxmox and Distrobox
+- [ ] Communication security: is traffic protected from attack and eavesdropping, is anything peer to peer, is website encryption current and in line with the standards (nothing obsolete)
+- [ ] Databases: a full scan (encryption, exposure, accounts, versions)
+- [ ] Paperwork audits as a whole, next to the machine evidence
 
 **Inspirations (2026-11-25)** (from [inspirations.md](inspirations.md); matches for cairn, compAI, trustwatch and expiryradar are guesses, see there; AGPL sources are technique only, MIT sources may be copied with the notice)
 - [ ] First-seen date per finding kept in the state folder, and "days open" in the report; a high or critical finding open more than 14 days is a `fail` for Cyber Essentials (security-controls-metrics, e8mate). Mean time to fix and overdue count per owner come after that

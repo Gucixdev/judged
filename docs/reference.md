@@ -15,6 +15,15 @@ cairn compAI probo expiryradar trustwatch e8mate security-controls-metrics
 
 
 
+## Which control a result names
+
+A check names a control only when its result bears on it, and every id it names is in `catalog.conf` (a test fails
+otherwise: an unknown id would drop out of the report without a word). Housekeeping names no control: image formats,
+`security.txt`, how long a certificate was issued for, broken symlinks, the freshness of a downloaded public list. GDPR Art. 28
+comes only from `type=dpa` contracts; a `contract` or `supplier` line is ISO 27001 A.5.19 and A.5.20. All result to control
+pairs are written out in `tests/golden/control_maps.tsv`; a change has to be read and then written with
+`tests/test_control_maps_golden.py --write`.
+
 ## What `audit` checks
 
 Host (Linux, read-only): firewall, listening services, SSH config, disk encryption, pending updates, extra uid-0

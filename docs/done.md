@@ -4,7 +4,7 @@
 
 | Done | Not done |
 |---|---|
-| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 398 unit tests; `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 25 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
+| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 517 unit tests (2026-12-05); `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 26 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
 
 ## Done
 
@@ -83,3 +83,12 @@ Finished and checked, newest groups last. Each line says how it was checked.
 - [x] A host check that raises is its own `unknown`; before, it took all host checks with it
 - [x] An `item` line or watched text that cannot be read twice in a row is an alert, once per outage; before, a failed item was one line on stderr and no alert, and a failing `gpg` gave an empty list
 - [x] One failed read no longer repeats an alert already sent (seen in a script: two identical messages after ok, blip, ok)
+
+**Control maps, tests, crashes** (2026-12-05)
+- [x] ISO 27001 and GDPR maps gone through one check at a time. Housekeeping (image formats, `security.txt`, certificate lifetime, broken symlinks, public list freshness) names no control; disk encryption is A.8.24, not A.8.9; GDPR Art. 28 only from `type=dpa`; personal data in files is Art. 32 and 5(1)(f), not A.5.17; A.5.32 and A.8.16 were used in code but missing from the catalog, so they dropped out of reports without a word. Tests first (9 failed), then the fix; all 108 pairs are written out in `tests/golden/control_maps.tsv`. The choice of controls is my reading, not reviewed by an assessor
+- [x] A missing config file was a traceback in every command but `audit`; now one message and exit 2. Found by `tests/test_cli.py`, which runs the real `python -m judged` in a scratch home
+- [x] A lockfile with valid JSON or TOML in the wrong shape crashed the dependency area (6 formats); now that file is reported as unreadable. Found by `tests/test_properties.py` (fixed seeds: parsers on junk, SPDX expressions against an independent reference, control roll-up over every combination, once-per-band alerts, CVSS)
+- [x] `./e2e` was broken since the strict config (its hand-written config lacked options); it now starts from `config template`. All 26 claims hold, certbot to Pebble included
+- [x] `tests/mutate MODULE.py` breaks a copy of one module and checks that the tests notice. `contracts.py` 47 of 47; `core.py` and `statement.py` all but changes with no visible effect (maxsplit, severity 3 to 4, frozen dataclass)
+- [x] README starts with what judged is; the open question about SSH and GPG checks is a TODO line
+- [x] CISA exploited list end to end on live data (2026-12-05, scratch config): list downloaded, a made-up project pinning `react-server-dom-webpack` 19.0.0 gives `deps.proj.exploited` fail with CVE-2025-55182. Feeds tests mutated: 13 of 17, the rest only move the size limit, the timeout or a text cut
