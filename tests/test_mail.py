@@ -159,3 +159,26 @@ def test_dkim_lines_are_read_and_odd_names_never_reach_dig(monkeypatch):
     out = mail_area.run(cfg, None)
     assert [r.status for r in out] == ["fail", "fail", "unknown", "unknown", "unknown"]
     assert asked == ["s1._domainkey.d.test", "s2._domainkey.d.test"]
+
+
+def test_a_host_name_with_all_in_it_is_not_the_all_mechanism():
+    assert mail.eval_spf("d.test", ["v=spf1 include:all.mail.test -all"]).status == "pass"
+    assert mail.eval_spf("d.test", ["v=spf1 include:send-all.test"]).status == "fail"                 # no all at all
+
+
+@pytest.mark.parametrize("zone, status, said", [
+    ({"r.test": ["v=spf1 ip4:192.0.2.1 -all"]}, "pass", "via redirect=r.test"),
+    ({"r.test": ["v=spf1 redirect=s.test"], "s.test": ["v=spf1 ~all"]}, "warn", "via redirect=s.test"),
+    ({"r.test": ["v=spf1 +all"]}, "fail", "+all"),
+    ({}, "fail", "permerror"),
+    ({"r.test": None}, "unknown", "r.test"),
+    ({"r.test": ["v=spf1 redirect=r.test"]}, "fail", "loop"),
+])
+def test_the_verdict_of_a_redirect_is_the_targets(zone, status, said):
+    r = mail.eval_spf("d.test", ["v=spf1 redirect=r.test"], dns(zone))
+    assert r.status == status and said in r.evidence, r
+
+
+def test_a_redirect_with_a_macro_stays_a_warning():
+    r = mail.eval_spf("d.test", ["v=spf1 redirect=%{d}.r.test"], dns({}))
+    assert r.status == "warn" and "cannot be followed" in r.evidence

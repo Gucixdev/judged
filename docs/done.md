@@ -4,7 +4,7 @@
 
 | Done | Not done |
 |---|---|
-| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 701 unit tests (2026-12-05); `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 26 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
+| expiry tracker with once-per-band alerts; audit engine, 3 frameworks, host/TLS/GPG/SPF/DMARC checks; renewal supervisor verified end to end against a local TLS server; obligations calendar; 709 unit tests (2026-12-05); `./e2e` runs a clean Debian + Python 3.13 container with no network: real TLS server, Pebble ACME, certbot, GPG, leaky repo, 26 claims, Lean proofs for bands and renewal window, AMPL optimum for the window; SPF/DMARC, site, domain expiry and Cargo dependency audit run live | real CA issuance (only Pebble); real notification delivery; everything unchecked under TODO |
 
 ## Done
 
@@ -102,3 +102,4 @@ Finished and checked, newest groups last. Each line says how it was checked.
 - [x] Certificate Transparency watch through crt.sh (`ct domains= issuers=`): certificates from a CA you did not name, and names not seen before, are listed and alerted; a pass that cannot look forgets nothing. Parsed on a real crt.sh answer for `iana.org` (2026-12-05); crt.sh answered the first try and then 502 or nothing on the next five, which reads `unknown`
 - [x] DKIM keys by selector (`dkim DOMAIN selectors=`), MTA-STS, TLS-RPT and the SPF lookup limit, rules read from RFC 7208, 6376, 8301, 8461, 8460; run on live DNS on 2026-12-05 (`gmail.com`: MTA-STS enforce covering 5 MX, selector `20230601` published as revoked; `iana.org`: 4 of 10 lookups, no MTA-STS)
 - [x] DNS lookups (mail, CAA, DNSSEC) read the status from dig's header: `dig +short` exits 0 and prints nothing on SERVFAIL and REFUSED, so a resolver error showed as a missing record; real REFUSED answer checked 2026-12-05
+- [x] SPF verdict follows `redirect=`; a host name containing `all` is no longer read as the `all` mechanism (`include:all.example.net -all` failed as "+all"); run on live DNS 2026-12-05

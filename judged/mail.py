@@ -15,23 +15,40 @@ def txt(name: str, kind: str = "TXT") -> list | None:
     return None if rows is None else ["".join(re.findall(r'"([^"]*)"', row)) or row for row in rows]
 
 
-def eval_spf(domain: str, records: list | None) -> Result:
+def eval_spf(domain: str, records: list | None, lookup=None) -> Result:
+    """The record's `all` term decides; without one the record named by redirect= decides (RFC 7208 6.1)."""
     rid, title = f"mail.{domain}.spf", f"{domain} SPF"
+    say = lambda status, evidence: Result(rid, title, status, evidence, M_MAIL)
     if records is None:
-        return Result(rid, title, "unknown", "DNS lookup failed (dig missing or no resolver reachable)", M_MAIL)
-    spf = [r for r in records if r.lower().startswith("v=spf1")]
+        return say("unknown", "DNS lookup failed (dig missing or no resolver reachable)")
+    spf = _spf(records)
     if not spf:
-        return Result(rid, title, "fail", "no SPF record", M_MAIL)
+        return say("fail", "no SPF record")
     if len(spf) > 1:
-        return Result(rid, title, "fail", "several SPF records (invalid, receivers return permerror)", M_MAIL)
-    m = re.search(r"([-~?+]?)all\b", spf[0])
-    if not m:
-        return Result(rid, title, "warn" if "redirect=" in spf[0] else "fail",
-                      "redirect= (target not followed here)" if "redirect=" in spf[0] else "no 'all' mechanism", M_MAIL)
-    q = m.group(1)
-    st = {"-": "pass", "~": "warn", "?": "fail", "+": "fail"}.get(q, "fail")
-    return Result(rid, title, st, {"-": "-all (hard fail)", "~": "~all (soft fail: spoofed mail is only flagged)",
-                                   "?": "?all (neutral: no protection)", "+": "+all (anyone may send)"}.get(q, "bare all = +all (anyone may send)"), M_MAIL)
+        return say("fail", "several SPF records (invalid, receivers return permerror)")
+    record, via, seen = spf[0], "", set()
+    while True:
+        terms = record.split()[1:]
+        q = next((m.group(1) for t in terms if (m := re.fullmatch(r"([-~?+]?)all", t, re.I))), None)
+        if q is not None:
+            break
+        target = next((t.split("=", 1)[1].rstrip(".") for t in terms if t.lower().startswith("redirect=")), None)
+        if target is None:
+            return say("fail", "no 'all' mechanism" + via)
+        if lookup is None or not _name(target):
+            return say("warn", f"redirect={target} cannot be followed here")
+        if target.lower() in seen:
+            return say("fail", f"redirect= loop at {target}: receivers return permerror")
+        seen.add(target.lower())
+        got = lookup(target)
+        if got is None:
+            return say("unknown", f"DNS lookup of the redirect target {target} failed")
+        if len(_spf(got)) != 1:
+            return say("fail", f"redirect={target} has not exactly one SPF record: receivers return permerror")
+        record, via = _spf(got)[0], f" (via redirect={target})"
+    st = {"-": "pass", "~": "warn"}.get(q, "fail")
+    return say(st, {"-": "-all (hard fail)", "~": "~all (soft fail: spoofed mail is only flagged)",
+                    "?": "?all (neutral: no protection)", "+": "+all (anyone may send)"}.get(q, "bare all = +all (anyone may send)") + via)
 
 
 def eval_dmarc(domain: str, records: list | None) -> Result:
@@ -239,4 +256,4 @@ def dkim(domain: str, selectors: list) -> list:
 def mail(domain: str) -> list:
     records = txt(domain)
     count = spf_lookups(domain, records, txt)
-    return [eval_spf(domain, records), *([count] if count else []), eval_dmarc(domain, txt("_dmarc." + domain)), mta_sts(domain, txt), tls_rpt(domain, txt)]
+    return [eval_spf(domain, records, txt), *([count] if count else []), eval_dmarc(domain, txt("_dmarc." + domain)), mta_sts(domain, txt), tls_rpt(domain, txt)]
