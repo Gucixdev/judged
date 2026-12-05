@@ -244,6 +244,13 @@ alerted too (the first sight is only remembered). judged cannot know which certi
 unless its name is new. crt.sh is a free service and often answers with an error: then the result is `unknown`, a copy older than a day is
 `warn`, and the second failed pass in a row is said. Nothing is revoked or changed.
 
+## Mail
+
+For `company mail_domains=` judged checks SPF (and that it needs no more than 10 DNS lookups, includes and redirects followed), DMARC,
+MTA-STS (the policy is fetched from `mta-sts.DOMAIN` and every MX must be covered; only `mode: enforce` passes) and TLS-RPT. `dkim
+example.org selectors=s1,s2` checks the keys you name: published, not revoked, RSA of at least 2048 bits (under 1024 fails). Not checked:
+BIMI, the MX servers' own certificates, SPF void lookups, whether your outgoing mail is really signed.
+
 ## Watching the official texts
 
 judged cannot turn a law or a scheme document into checks, and does not pretend to. It watches where they are published and says when

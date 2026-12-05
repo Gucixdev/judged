@@ -7,6 +7,7 @@ import subprocess
 import urllib.request
 from datetime import datetime, timezone
 
+from . import net
 from .controls import M_CONFIG, M_CRYPTO, Result
 
 HEADERS = {   # header -> why it matters; absent = warn
@@ -102,13 +103,10 @@ def dnssec(host: str, run=subprocess.run) -> Result:
     labels = host.split(".")
     for i in range(len(labels) - 1):
         name = ".".join(labels[i:])
-        try:
-            r = run(["dig", "+short", "DS", name], capture_output=True, text=True, timeout=10)
-        except (OSError, subprocess.TimeoutExpired):
-            return Result(f"web.{host}.dnssec", f"{host} DNSSEC", "unknown", "dig not available", M_CRYPTO)
-        if r.returncode != 0:
-            return Result(f"web.{host}.dnssec", f"{host} DNSSEC", "unknown", "DNS lookup failed (no resolver reachable)", M_CRYPTO)
-        if r.stdout.strip():
+        rows = net.dig(name, "DS", run)
+        if rows is None:
+            return Result(f"web.{host}.dnssec", f"{host} DNSSEC", "unknown", "DNS lookup failed (dig missing, no resolver, or a resolver error)", M_CRYPTO)
+        if rows:
             return Result(f"web.{host}.dnssec", f"{host} DNSSEC", "pass", f"DS record at the parent of {name}", M_CRYPTO)
     return Result(f"web.{host}.dnssec", f"{host} DNSSEC", "warn", "no DS record: zone is not signed (or the parent does not publish one)", M_CRYPTO)
 

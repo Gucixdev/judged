@@ -77,7 +77,7 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 **Mail**
 - [ ] Antispam and mail hygiene of YOUR mail server: Rspamd/SpamAssassin running and their rules fresh, your sending IP on public blocklists (DNSBL), open relay test, greylisting, ClamAV in the mail path
 - [ ] Malware: rkhunter (its log is root-only here, so judged would read it as root), a second engine (YARA rules), scan of containers and Flatpak data folders, scheduling and a daily summary
-- [ ] DKIM (needs selectors), MTA-STS, TLS-RPT, BIMI; SPF lookup-count limit
+- [ ] Mail, the rest: BIMI, STARTTLS and certificates of the MX hosts against MTA-STS, SPF void lookups and MX address limits, `redirect=` followed for the SPF verdict itself
 
 **Online feeds** (plain GET of public lists, nothing about you is sent; cached JSON, stale cache used with a warning when offline)
 - [ ] endoflife.date beyond the operating system: runtimes, databases and containers found on the host (the list already holds them); Linux Mint, Rocky, Amazon Linux and FreeBSD `ID=` values are typed from memory

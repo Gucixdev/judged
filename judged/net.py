@@ -1,11 +1,26 @@
 """Network and key checks: TLS posture and ACME hygiene of a host, GPG key strength."""
 import http.client
+import re
 import socket
 import ssl
 import subprocess
 from datetime import datetime, timezone
 
 from .controls import M_CRYPTO, Result
+
+
+def dig(name: str, kind: str, run=None) -> list | None:
+    """The record data of one type for a name, [] when there is none. None when the question got no answer: no dig, no resolver,
+    SERVFAIL or REFUSED. `dig +short` exits 0 with nothing for those too, so the status is read from the header."""
+    try:
+        r = (run or subprocess.run)(["dig", "+noall", "+comments", "+answer", kind, name], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    status = re.search(r"status: (\w+)", r.stdout)
+    if r.returncode != 0 or not status or status.group(1) not in ("NOERROR", "NXDOMAIN"):
+        return None
+    rows = (line.split(None, 4) for line in r.stdout.splitlines() if not line.startswith(";"))
+    return [f[4].strip() for f in rows if len(f) == 5 and f[3] == kind]                    # CNAMEs on the way are not the answer
 
 
 def tls_facts(host: str, port: int = 443, cafile: str | None = None) -> dict:
@@ -29,14 +44,11 @@ def caa(host: str) -> str | None:
     labels = host.split(".")
     for i in range(len(labels) - 1):
         name = ".".join(labels[i:])
-        try:
-            r = subprocess.run(["dig", "+short", "CAA", name], capture_output=True, text=True, timeout=10)
-        except (OSError, subprocess.TimeoutExpired):
+        rows = dig(name, "CAA")
+        if rows is None:
             return None
-        if r.returncode != 0:
-            return None
-        if r.stdout.strip():
-            return r.stdout.strip().replace("\n", "; ")
+        if rows:
+            return "; ".join(rows)
     return ""
 
 

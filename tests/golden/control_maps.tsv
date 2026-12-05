@@ -70,7 +70,11 @@ judged/links.py	links.config	M_LINKS
 judged/links.py	links.coverage	M_LINKS
 judged/links.py	links.hardlinks	M_LINKS
 judged/links.py	links.temp_target	M_LINKS
+judged/mail.py	<rid>	-
+judged/mail.py	<rid>	M_CRYPTO
 judged/mail.py	<rid>	M_MAIL
+judged/mail.py	mail.{domain}.dkim	M_MAIL
+judged/mail.py	mail.{domain}.dkim.{s}	M_MAIL
 judged/malware.py	<rid>	M_MALWARE
 judged/malware.py	malware.database	M_MALWARE
 judged/malware.py	malware.engine	M_MALWARE

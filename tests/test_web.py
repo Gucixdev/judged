@@ -2,6 +2,8 @@ import json
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
+import pytest
+
 from judged import web
 
 
@@ -39,10 +41,33 @@ def test_security_txt_expired(monkeypatch):
     assert r.status == "warn" and "past" in r.evidence
 
 
+def answer(*rows, status="NOERROR"):
+    """What `dig +noall +comments +answer` prints; each row is (type, data)."""
+    out = f";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: {status}, id: 1\n;; flags: qr rd ra;\n\n;; ANSWER SECTION:\n"
+    return SimpleNamespace(stdout=out + "".join(f"x.test.\t\t300\tIN\t{kind}\t{data}\n" for kind, data in rows), returncode=0)
+
+
 def test_dnssec():
-    run = lambda cmd, **k: SimpleNamespace(stdout="2371 13 2 ABCD\n" if cmd[-1] == "example.test" else "", returncode=0)
+    run = lambda cmd, **k: answer(("DS", "2371 13 2 ABCD")) if cmd[-1] == "example.test" else answer()
     assert web.dnssec("www.example.test", run).status == "pass"
     assert web.dnssec("www.other.test", run).status == "warn"
+
+
+def test_only_the_asked_type_is_read_from_a_dns_answer():
+    from judged import net
+    run = lambda cmd, **k: answer(("CNAME", "y.test."), ("TXT", '"v=DKIM1; p=AB" "CD"'))
+    assert net.dig("x.test", "TXT", run) == ['"v=DKIM1; p=AB" "CD"']
+    assert net.dig("x.test", "TXT", lambda cmd, **k: answer(status="NXDOMAIN")) == []
+
+
+@pytest.mark.parametrize("status", ["SERVFAIL", "REFUSED"])
+def test_a_resolver_error_is_not_a_missing_record(status, monkeypatch):
+    """dig exits 0 and prints nothing for these under +short, which read as "no such record"."""
+    from judged import mail, net
+    run = lambda cmd, **k: answer(status=status)
+    assert web.dnssec("a.example.test", run).status == "unknown"
+    monkeypatch.setattr(net.subprocess, "run", run)
+    assert mail.txt("example.test") is None and net.caa("example.test") is None
 
 
 def test_rdap_expiry_longest_name_first():

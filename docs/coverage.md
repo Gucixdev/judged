@@ -29,7 +29,7 @@ visible. The option tables below are generated from the code (a test fails when 
 | **integrity** | file baseline of chosen folders, compared on every audit | Linux |
 | **links** | broken symlinks, links into `/tmp`, setuid files with several names | Linux |
 | **endpoints** (`tls`, `site`) | TLS version, certificate lifetime, HSTS, CAA, security headers, page images that are not WebP | any |
-| **mail** | SPF and DMARC of your mail domains | any |
+| **mail** (`company mail_domains=`, `dkim` lines) | SPF with its limit of 10 DNS lookups, DMARC, MTA-STS (policy fetched and compared with the MX), TLS-RPT; DKIM keys of the selectors you name: published, not revoked, RSA at least 2048 bits | any with `dig` |
 | **paperwork** | contracts, suppliers, DPAs, insurance and trademarks: last day to give notice, auto-renew cost exposure per currency | any |
 | **codestd** | MISRA C (cppcheck), CERT C (clang-tidy), shellcheck; findings are warnings; off by default | Linux |
 | **custom checks** (`check` line) | your own command, mapped to controls | any |
@@ -101,7 +101,7 @@ prints a file with all of them; `judged.example.conf` shows a filled one.
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `regions` | list | empty | regions whose legal duties are listed by `judged obligations` (UK, PL, EU, ...) |
-| `mail_domains` | list | empty | domains checked for SPF and DMARC |
+| `mail_domains` | list | empty | domains checked for SPF, DMARC, MTA-STS and TLS-RPT |
 
 ### Secrets and leaks
 
@@ -391,6 +391,12 @@ No options.
 | `currency` | str | write it on the line | currency of `cost` |
 | `vendor` | str | write it on the line | who the contract is with |
 | `owner` | str | write it on the line | who is responsible; a missing owner is a warning |
+
+### `dkim DOMAIN` line
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `selectors` | list | write it on the line | the selectors you sign with (the `s=` of a DKIM-Signature header); DNS cannot list them |
 
 ### Coding standards
 
