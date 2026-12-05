@@ -44,7 +44,7 @@ cp ca.crt /usr/local/share/ca-certificates/e2e-ca.crt && update-ca-certificates 
 
 step "2b/7 an ACME server (Pebble) that issues for www.e2e.test; its root joins the trust store"
 echo "127.0.0.1 www.e2e.test" >> /etc/hosts
-(cd /pebble && PEBBLE_VA_NOSLEEP=1 pebble -config test/config/pebble-config.json >$W/pebble.log 2>&1 &)
+(cd /pebble && PEBBLE_VA_NOSLEEP=1 PEBBLE_WFE_NONCEREJECT=0 pebble -config test/config/pebble-config.json >$W/pebble.log 2>&1 &)
 for i in $(seq 40); do curl -sk https://localhost:14000/dir >/dev/null 2>&1 && break; sleep 0.25; done
 curl -sk https://localhost:15000/roots/0 > /usr/local/share/ca-certificates/pebble-root.crt
 update-ca-certificates >/dev/null 2>&1
