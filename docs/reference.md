@@ -108,6 +108,7 @@ your intent are `warn`, so the warnings are yours to decide and the failures are
 
 ## One readable report
 
+Law and paperwork (contracts, statements, dates, duties) stand first in each part, machines after them.
 `judged audit --report` writes `raport.md` (or `--report FILE`): counts first, then "Fix first", "Look at these", "Could not be checked", the fine items, then the per-framework tables. Written for people who are not admins; unknown is never shown as fine. HTML is not built yet.
 
 Every audit dates a `fail` or `warn` the first time it sees it (`findings.json` in the state folder) and the report adds "(open 12 days)".

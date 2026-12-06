@@ -117,7 +117,7 @@ def rdap_expiry(host: str, opener=urllib.request.urlopen) -> tuple:
     for i in range(len(labels) - 1):
         name = ".".join(labels[i:])
         try:
-            with opener(urllib.request.Request(f"https://rdap.org/domain/{name}", headers={"Accept": "application/rdap+json"}), timeout=15) as r:
+            with opener(urllib.request.Request(f"https://rdap.org/domain/{name}", headers={"Accept": "application/rdap+json", "User-Agent": "judged/0 compliance check"}), timeout=15) as r:
                 data = json.load(r)
         except OSError as e:
             last = e

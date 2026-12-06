@@ -14,6 +14,14 @@ HELP = {
 }
 
 
+PAPERS = ("paperwork.", "review.", "certification.", "obligation.", "licence.", "date.", "domain.", "source.", "notapplicable.")
+
+
+def _order(r) -> tuple:
+    """Law and paperwork first, then the machines; by title within each."""
+    return not r.id.startswith(PAPERS), r.title
+
+
 def _open(r, since: dict, today: date) -> str:
     days = (today - date.fromisoformat(since[r.id])).days if r.status in ("fail", "warn") and r.id in since else 0
     return f" (open {days} days)" if days > 0 else ""
@@ -29,7 +37,7 @@ def build(results: list, only: str | None = None, today: date | None = None, sin
         if not rows:
             continue
         out.append(f"## {HEAD[status]} ({len(rows)})\n\n_{HELP[status]}_\n")
-        out += [f"- **{r.title}**: {r.evidence}{_open(r, since or {}, today)}" for r in sorted(rows, key=lambda r: r.title)]
+        out += [f"- **{r.title}**: {r.evidence}{_open(r, since or {}, today)}" for r in sorted(rows, key=_order)]
         out.append("")
     if n["pass"]:
         out.append(f"## Fine ({n['pass']})\n\n" + ", ".join(sorted(r.title + " (statement)" * r.attested for r in results if r.status == "pass")) + "\n")
@@ -43,7 +51,7 @@ def summary(results: list, today: date | None = None) -> tuple:
     n = {s: sum(1 for r in results if r.status == s) for s in ("fail", "warn", "unknown", "pass")}
     state = "fail" if n["fail"] else ("warn" if n["warn"] or n["unknown"] else "ok")
     title = f"judged audit: {n['fail']} to fix, {n['warn']} to review" + (f", {n['unknown']} unchecked" if n["unknown"] else "")
-    first = sorted((r for r in results if r.status == "fail"), key=lambda r: r.title)
+    first = sorted((r for r in results if r.status == "fail"), key=_order)
     lines = [f"{today or date.today()}: {n['fail']} to fix, {n['warn']} to review, {n['unknown']} could not be checked, {n['pass']} fine."]
     lines += [f"- {r.title}: {r.evidence[:140]}" for r in first[:5]]
     if len(first) > 5:

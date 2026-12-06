@@ -9,6 +9,7 @@ judged/areas/ai_area.py	ai.approved.{i}	-
 judged/areas/assurance_area.py	notapplicable.{fw}.{cid}	{fw: [cid]}
 judged/areas/assurance_area.py	{kind}.{name.lower().replace(' ', '-')}	maps
 judged/areas/ct_area.py	ct.{d}	M_CERT_WATCH
+judged/areas/deadlines_area.py	<rid>	-
 judged/areas/feeds_area.py	<rid>	-
 judged/areas/feeds_area.py	feeds.{feed.NAME}	-
 judged/areas/os_support.py	os.supported	maps

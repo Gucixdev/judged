@@ -21,5 +21,5 @@ def run(cfg, ctx):
     secrets.identity_terms(skipped, sc.get("extra_terms"))
     if sc.get("repos") and skipped:
         out.append(Result("secrets.identity.coverage", "owner identity detection", "warn",
-                          "identity scan is partly off: " + "; ".join(skipped) + ". Set [secrets] extra_terms to cover it", M_SECRETS))
+                          "identity scan is partly off: " + "; ".join(skipped) + ". Set `secrets extra_terms=` to cover it", M_SECRETS))
     return out

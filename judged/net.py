@@ -53,11 +53,8 @@ def caa(host: str) -> str | None:
 
 
 def issuer_org(cert: dict) -> str:
-    for rdn in cert.get("issuer", ()):
-        for k, v in rdn:
-            if k == "organizationName":
-                return v
-    return "unknown"
+    names = {k: v for rdn in cert.get("issuer", ()) for k, v in rdn}
+    return names.get("organizationName") or names.get("commonName") or "unknown"
 
 
 def evaluate_tls(host: str, facts: dict, hsts_header: str | None, caa_val: str | None, now: datetime) -> list:
@@ -98,8 +95,8 @@ def tls(host: str, now: datetime | None = None, port: int = 443) -> list:
 ALGO = {1: "RSA", 16: "ElGamal", 17: "DSA", 18: "ECDH", 19: "ECDSA", 22: "EdDSA"}
 
 
-def gpg_hygiene(colons: str) -> list:
-    """From `gpg --list-keys --with-colons`: fail on weak or broken, warn on a short RSA key or no expiry.
+def gpg_hygiene(colons: str, now: datetime | None = None) -> list:
+    """From `gpg --list-keys --with-colons`: fail on weak or broken, warn on a short RSA key, no expiry or under 30 days left.
     Labels are short key ids, never user ids."""
     out = []
     for line in colons.splitlines():
@@ -115,6 +112,8 @@ def gpg_hygiene(colons: str) -> list:
             st, why = "warn", f"RSA {bits}: below the 3072 bits recommended for new keys"
         elif not f[6]:
             st, why = "warn", f"{algo} {bits}, no expiry set"
+        elif f[6].isdigit() and (left := (datetime.fromtimestamp(int(f[6]), timezone.utc) - (now or datetime.now(timezone.utc))).days) < 30:
+            st, why = "warn", f"{algo} {bits}, expires in {left} days"
         else:
             st, why = "pass", f"{algo} {bits}, expiry set"
         out.append(Result(f"gpg.{kid}", f"GPG {f[0]} {kid}", st, why, M_CRYPTO))
