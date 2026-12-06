@@ -1,4 +1,4 @@
-"""apt (Debian, Ubuntu). NOT checked against a real apt: `apt-get -s upgrade` (simulation) lines starting with `Inst ` are upgrades."""
+"""apt (Debian, Ubuntu). `apt-get -s upgrade` (simulation) lines starting with `Inst ` are upgrades; checked on Debian trixie (`./company`)."""
 import re
 
 from . import timer

@@ -14,7 +14,8 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 **Certification and official texts**
 - [ ] Cyber Essentials: a person (or an assessor) compares the 31 lines in `catalog.conf` with the NCSC text; then `reviewed` for framework lists, so the UNREVIEWED mark can go away (a `framework` line has no such key yet)
 - [ ] More Cyber Essentials evidence, each only if it can be measured honestly: screen lock (per desktop), application allow listing on Linux (fapolicyd or similar: an active service is not yet a list somebody approved)
-- [ ] Sign-in and update audits on real machines: apt, dnf, GDM, LightDM, greetd, firewalld were tested on made-up files only; PAM stacks that lock out in an included file are read as no lockout
+- [ ] Default for inbound with a plain nftables or iptables rule set: run as root, judged could read the policy instead of saying `unknown` (seen in `./company`)
+- [ ] Sign-in and update audits on real machines: dnf, GDM, LightDM, greetd, firewalld were tested on made-up files only; PAM stacks that lock out in an included file are read as no lockout
 - [ ] More watched sources: UK acts (no stable marker found yet in the legislation.gov.uk feed), authority guidance (EDPB, UODO), EUR-Lex corrigenda, the Polish NIS2 act
 
 **Expiry and renewal**
@@ -66,7 +67,7 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 - [ ] `judged bundle`: ONE separate JSON file that holds everything machine-readable together (SBOM components, audit results, waivers, diff against last time, scan evidence), for now they stay separate files. Each part is contributed by its own module (like `areas/` and `sbom/`), so a new kind of data adds a section and changes nothing else
 
 **Backup and integrity**
-- [ ] Backup: restic and borg are tested with fake output only (neither is installed here); run against a real repository, add more tools (rclone, duplicity, kopia, btrfs/zfs snapshots) as files in `judged/backups/`; read the stamp file that a restore-test tool writes after a verified restore (`restore_tested_file=`, instead of a hand-written date): judged does not restore anything itself
+- [ ] Backup: borg is tested with fake output only (restic ran for real in `./company`); run borg against a real repository, add more tools (rclone, duplicity, kopia, btrfs/zfs snapshots) as files in `judged/backups/`; read the stamp file that a restore-test tool writes after a verified restore (`restore_tested_file=`, instead of a hand-written date): judged does not restore anything itself
 - [ ] Integrity: watch a changing folder without noise (rules by path), compare against the package manager's own file hashes (`pacman -Qkk`, `debsums`)
 
 **More host audits**
@@ -111,7 +112,7 @@ What each item costs when missed, and the order by money: [costs.md](costs.md). 
 **Delivery and platforms**
 - [ ] A real notification delivery test through any channel (needs a URL in `~/.config/judged/notify`, mode 600)
 - [ ] Let `judged.conf` add or override controls and duties (the parser reads `framework`, `control`, `duty` lines and `include rules/*.rules` works; the merge with the shipped catalog is covered for `control` only, `duty` and `framework` overrides are not tested)
-- [ ] Other Linux package managers and BSD (apt, dnf are written against documented formats; BSD untested)
+- [ ] Other Linux package managers and BSD (dnf is written against documented formats; BSD untested)
 
 
 **Containers, cryptography, databases, paperwork**

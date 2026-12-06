@@ -91,9 +91,9 @@ What judged saves is unknown: it has no customer data. What misses and breaches 
     .venv/bin/pip install pytest
     .venv/bin/python -m pytest -q tests --ignore=tests/e2e
 
-About 750 tests, mostly against fake command output, plus fixed-seed random ones; `tests/mutate` checks that they notice a broken
-module. `./e2e` needs podman or docker; a few tests skip without `$JUDGED_TEST_DATA`. Host audits are Linux only, BSD is untested,
-and restic, borg, dinit, OpenRC, runit, xbps, apt, dnf and rootful Docker were checked against documented formats, not real runs.
+About 780 tests, mostly against fake command output, plus fixed-seed random ones; `tests/mutate` checks that they notice a broken
+module. `./e2e` (podman or docker) and `./company` (podman: a made-up company server, each claim beside its own proof) run it for real.
+Linux only for host audits; borg, dinit, OpenRC, runit, xbps, dnf and rootful Docker were checked against documented formats only.
 The control catalog is typed from memory. Scanning this repository reports its own test fixtures. Finished work:
 [docs/done.md](docs/done.md).
 

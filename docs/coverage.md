@@ -34,6 +34,7 @@ visible. The option tables below are generated from the code (a test fails when 
 | **paperwork** | contracts, suppliers, DPAs, insurance and trademarks: last day to give notice, auto-renew cost exposure per currency | any |
 | **codestd** | MISRA C (cppcheck), CERT C (clang-tidy), shellcheck; findings are warnings; off by default | Linux |
 | **custom checks** (`check` line) | your own command, mapped to controls | any |
+| **deadlines** (`licence`, `date`, `domain`, `obligation` lines) | the same dates in the audit and its report: ended fails (auto-renewing: warns until the new date is written down), inside the longest `lead_days` warns; a recurring duty is due its cadence after `last_done`; typed dates are marked as statements, a domain's end comes from RDAP; none speaks for a control | any |
 | **assurance** (`review`, `certification`, `notapplicable`) | what a person answers for: recurring reviews with their due date, certificates you hold with their expiry, controls out of scope with a reason; a statement passes only with owner and proof, and a control resting on statements alone reads `pass (statements only)` | any |
 
 Frameworks mapped: Cyber Essentials, ISO 27001 and GDPR (`judged audit --framework ce|iso27001|gdpr`). Cyber Essentials is listed requirement by requirement (31 lines, judged's own wording of NCSC v3.3, April 2026, not reviewed by a person or an assessor); a check names a requirement only if its result bears on it:
@@ -78,8 +79,10 @@ would have said is lost, so in that report no control reads `pass` and each fram
 
 Run for real on the development machine (Arch-based Linux, systemd, pacman): the expiry tracker, TLS and ACME against a local test server, the host
 and hardening audits (except `sudoers`, which needs root), secrets, dependencies against OSV, folder backups, ClamAV with the EICAR test file,
-CERT C through clang-tidy and shellcheck. Tested only against fake output written from the manuals: dinit, OpenRC, runit, xbps, apt, dnf, restic,
-borg, rootful Docker, MISRA C through cppcheck (not installed here), and the `sudoers` parser. Not covered at all: Windows and macOS hosts, BSD.
+CERT C through clang-tidy and shellcheck. Run for real in `./company` (rootless podman, Debian trixie with systemd): restic 0.18.0 on a local
+repository, apt, nftables, sshd, nginx certificates and headers, SPF, DMARC and DKIM answered by a local dnsmasq, the paperwork, statements,
+duties and incident clocks; its each run writes its claims and their independent proofs to `evidence/`. Tested only against fake output written from the manuals:
+dinit, OpenRC, runit, xbps, dnf, borg, rootful Docker, MISRA C through cppcheck (not installed here), and the `sudoers` parser. Not covered at all: Windows and macOS hosts, BSD.
 
 ## 4. Options
 

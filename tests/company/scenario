@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Runs INSIDE the container: build the company, run judged as its administrator would, let the company fix things, run it again.
+set -eu
+cd /opt/judged-src
+bash tests/company/provision
+export GNUPGHOME=/srv/widgets/gnupg XDG_STATE_HOME=/var/lib/judged
+C=/etc/judged/judged.conf
+J() { /opt/judged/bin/python -m judged "$@" -c $C; }
+/opt/judged/bin/python tests/company/sink.py /out/notification.bin & sleep 1
+run() { # NAME ARGS...: output and exit code kept as evidence
+  n=$1; shift; rc=0; J "$@" > /out/$n 2>/out/$n.err || rc=$?; echo "judged $* -> exit $rc" >> /out/commands.txt; [ -s /out/$n.err ] || rm /out/$n.err; }
+step() { printf '\n== %s\n' "$*"; }
+
+step "first pass"
+run config-check.txt config check
+run integrity-init.txt integrity init
+echo 'PermitEmptyPasswords no' >> /etc/ssh/sshd_config                   # a change nobody wrote down, after the baseline
+run before.json audit --json
+run report-before.txt audit --report /out/report-before.md --notify
+run soa.md audit --soa
+run expiry.txt check --dry-run
+run obligations.txt obligations
+run sbom.txt sbom --format cyclonedx --out /out/sbom
+run incident.txt incident start "$(date -d '20 hours ago' '+%F %H:%M')"
+python3 -I tests/company/claims.py collect before /out
+
+step "the company fixes part of it"
+W=/srv/widgets; day() { date -d "$1 days" +%F; }
+sed -i "s/^contract \"OpenAI DPA\"    [0-9-]*/contract \"OpenAI DPA\"    $(day 365)/; s/^\(review \"Access review\" *months=3  last=\)[0-9-]*/\1$(day 0)/" $W/papers/papers.conf
+$W/bin/issue mail 90; systemctl restart nginx
+printf 'PermitRootLogin no\nPasswordAuthentication no\n' > /etc/ssh/sshd_config.d/10-widgets.conf; systemctl restart ssh
+userdel -f support 2>/dev/null || sed -i '/^support:/d' /etc/passwd /etc/shadow
+restic -r /srv/backup --password-file /etc/judged/restic.pass backup -q $W/data /etc
+
+step "second pass"
+run after.json audit --json
+run report-after.txt audit --report /out/report-after.md
+run diff.txt diff --old /out/before.json --new /out/after.json
+python3 -I tests/company/claims.py collect after /out
+
+step "claims"
+python3 -I tests/company/claims.py judge /out

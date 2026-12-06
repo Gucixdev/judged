@@ -1,4 +1,4 @@
-"""restic. NOT checked against a real restic (not installed here): `restic snapshots --json` is from its manual."""
+"""restic. `snapshots --json` and `ls` checked against restic 0.18.0 on a local repository (`./company`); other back ends not."""
 import json
 import os
 from datetime import datetime, timezone

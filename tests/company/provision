@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# Runs INSIDE the container. Builds the made-up company "Widgets Example": its server, its papers, and the problems planted in them.
+# Every name is invented; the .test domain exists only here. Secrets are built from pieces so this file holds none.
+set -eu
+W=/srv/widgets; C=/etc/judged/judged.conf
+mkdir -p $W/{data,papers,repos,repos/shop,bin} /etc/judged /out /var/lib/judged
+day() { date -d "$1 days" +%F; }
+say() { printf '== %s\n' "$*"; }
+
+say "DNS: a zone for widgets.test served by dnsmasq; every other name is asked upstream (public data is real)"
+UPSTREAM=$(awk '/^nameserver/{print $2}' /etc/resolv.conf | head -3)
+openssl genrsa -out $W/bin/dkim.key 1024 2>/dev/null
+DKIM=$(openssl rsa -in $W/bin/dkim.key -pubout -outform der 2>/dev/null | base64 -w0)
+{ echo "no-resolv"; for s in $UPSTREAM; do echo "server=$s"; done
+  echo "listen-address=127.0.0.1"; echo "bind-interfaces"; echo "local=/test/"
+  for h in widgets.test www.widgets.test shop.widgets.test mail.widgets.test; do echo "host-record=$h,127.0.0.1"; done
+  echo 'mx-host=widgets.test,mail.widgets.test,10'
+  echo 'txt-record=widgets.test,"v=spf1 mx -all"'
+  echo 'txt-record=_dmarc.widgets.test,"v=DMARC1; p=none; rua=mailto:dmarc@widgets.test"'
+  echo "txt-record=s1._domainkey.widgets.test,\"v=DKIM1; k=rsa; p=$DKIM\""
+} > /etc/dnsmasq.d/widgets.conf
+systemctl restart dnsmasq
+printf 'nameserver 127.0.0.1\n' > /etc/resolv.conf
+
+say "certificates: a company CA in the system store; www good for 90 days, mail for 10"
+cd $W/bin
+openssl req -x509 -newkey rsa:2048 -nodes -keyout ca.key -out ca.crt -days 400 -subj "/CN=Widgets Example CA" \
+  -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" 2>/dev/null
+cp ca.crt /usr/local/share/ca-certificates/widgets-ca.crt; update-ca-certificates >/dev/null 2>&1
+cat > issue <<'ISSUE'
+#!/usr/bin/env bash
+# usage: issue NAME DAYS
+set -eu; cd /srv/widgets/bin
+openssl req -newkey rsa:2048 -nodes -keyout "$1.key" -out "$1.csr" -subj "/CN=$1.widgets.test" 2>/dev/null
+printf 'subjectAltName=DNS:%s.widgets.test\nextendedKeyUsage=serverAuth\n' "$1" > "$1.ext"
+openssl x509 -req -in "$1.csr" -CA ca.crt -CAkey ca.key -CAcreateserial -days "$2" -extfile "$1.ext" -out "$1.crt" 2>/dev/null
+ISSUE
+chmod +x issue; ./issue www 90; ./issue shop 90; ./issue mail 10
+
+say "web: www is configured with care, shop is not"
+mkdir -p /var/www/www/.well-known /var/www/shop
+echo '<p>Widgets</p>' > /var/www/www/index.html; cp /var/www/www/index.html /var/www/shop/index.html
+printf 'Contact: mailto:security@widgets.test\nExpires: %sT00:00:00Z\n' "$(day 200)" > /var/www/www/.well-known/security.txt
+cat > /etc/nginx/sites-enabled/default <<'NGINX'
+server { listen 80 default_server; server_name www.widgets.test; return 301 https://www.widgets.test$request_uri; }
+server { listen 80; server_name shop.widgets.test; root /var/www/shop; }
+server { listen 443 ssl default_server; server_name www.widgets.test; root /var/www/www; server_tokens off;
+  ssl_certificate /srv/widgets/bin/www.crt; ssl_certificate_key /srv/widgets/bin/www.key;
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  add_header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'" always;
+  add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy no-referrer always;
+  add_header Permissions-Policy "geolocation=()" always; add_header X-Frame-Options DENY always; }
+server { listen 443 ssl; server_name shop.widgets.test; root /var/www/shop;
+  ssl_certificate /srv/widgets/bin/shop.crt; ssl_certificate_key /srv/widgets/bin/shop.key; }
+server { listen 8443 ssl; server_name mail.widgets.test; root /var/www/shop;
+  ssl_certificate /srv/widgets/bin/mail.crt; ssl_certificate_key /srv/widgets/bin/mail.key; }
+NGINX
+systemctl restart nginx
+
+say "host: password and root logins left on, a leftover uid-0 account, a NOPASSWD sudo rule, a world-writable config; firewall on"
+printf 'PermitRootLogin yes\nPasswordAuthentication yes\n' > /etc/ssh/sshd_config.d/10-widgets.conf
+systemctl restart ssh
+useradd -m anna; useradd -m piotr; useradd -o -u 0 -g 0 -M support
+printf 'piotr ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/piotr; chmod 440 /etc/sudoers.d/piotr
+echo 'mode=prod' > /etc/widgets.conf; chmod 666 /etc/widgets.conf
+cat > /etc/nftables.conf <<'NFT'
+#!/usr/sbin/nft -f
+flush ruleset
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif lo accept
+    tcp dport { 22, 80, 443 } accept
+  }
+}
+NFT
+systemctl enable --now nftables 2>&1 || { journalctl -u nftables --no-pager | tail -5; exit 1; }
+
+say "keys: a release GPG key with 10 days left, an old SSH key with no passphrase"
+export GNUPGHOME=$W/gnupg; mkdir -m 700 $GNUPGHOME
+gpg --batch --pinentry-mode loopback --passphrase '' --quick-gen-key "release <release@widgets.test>" rsa3072 sign 10d 2>/dev/null
+mkdir -m 700 -p /root/.ssh; ssh-keygen -q -t rsa -b 2048 -N '' -f /root/.ssh/id_rsa
+
+say "code: the shop repository: a token committed, an .env nobody ignores, customer addresses, old libraries, two AI providers"
+cd $W/repos/shop; git init -q
+export GIT_AUTHOR_NAME=anna GIT_AUTHOR_EMAIL=anna@widgets.test GIT_COMMITTER_NAME=anna GIT_COMMITTER_EMAIL=anna@widgets.test
+TOKEN="gh""p_Ab3dE6gH9jK2mN5pQ8sT1vW4yZ7bC0eF3hJ6"
+printf 'deploy token %s\n' "$TOKEN" > deploy-notes.md
+printf 'customer: jan.kowalski@%s\n' "poczta-klienta.pl" > crm-export.txt
+printf 'django==2.2.0\nopenai==1.0.0\n' > requirements.txt
+printf '{"name":"shop","lockfileVersion":3,"packages":{"":{"name":"shop"},"node_modules/lodash":{"version":"4.17.15","resolved":"https://registry.npmjs.org/lodash/-/lodash-4.17.15.tgz"}}}\n' > package-lock.json
+mkdir app; printf 'URL = "https://api.%s/v1/messages"\n' "anthropic.com" > app/assistant.py
+git add . && git commit -qm "shop"
+git rm -q deploy-notes.md && git commit -qm "remove notes"          # gone from the files, still in the history
+printf 'DB_PASSWORD=%s\n' "correct-horse-battery" > .env
+cd /
+
+say "papers: contracts, processing agreements, insurance, licences, reviews, certificates, with their proof files"
+echo 'risk assessment 2026, signed anna' > $W/papers/risk-assessment.md
+echo 'Cyber Essentials certificate (made up)' > $W/papers/cyber-essentials.pdf
+ln -s $W/papers/gone-contract.pdf $W/papers/latest-contract.pdf
+cat > $W/papers/papers.conf <<CONF
+# --- contracts and agreements (the company's paperwork) ---
+contract "Hosting"       $(day 40)   type=supplier notice_days=90 auto_renews=1 term_months=12 cost=24000 currency=EUR owner=anna vendor=Acme
+contract "Office lease"  $(day 110)  type=contract notice_days=90 cost=60000 currency=PLN owner=piotr vendor=Landlord
+contract "Payroll DPA"   $(day 500)  type=dpa owner=anna vendor=PayrollCo
+contract "OpenAI DPA"    $(day -20)  type=dpa owner=anna vendor=openai
+contract "Cyber insurance" $(day 12) type=insurance owner=anna vendor=Insurer cost=3000 currency=EUR
+contract "WIDGETS trademark" $(day 900) type=trademark owner=anna
+contract "Old CRM"       $(day 300)  type=supplier vendor=CrmCo
+licence  "CAD seats"     $(day -3)   vendor=CadCo cost=4000 currency=EUR owner=piotr
+date     "fire inspection" $(day 5)
+aiprovider openai owner=anna
+# --- what a person answers for ---
+review "Risk assessment"  months=12 last=$(day -60)  owner=anna  proof=$W/papers/risk-assessment.md maps=iso27001:A.5.15
+review "Access review"    months=3  last=$(day -200) owner=piotr proof=TICKET-77 maps=iso27001:A.5.15,iso27001:A.8.2
+review "Staff training"   months=12 last=$(day -30)  owner=anna  proof=$W/papers/attendance.pdf
+review "Incident drill"   months=12 owner=anna proof=TICKET-90
+review "Asset list"       months=12 last=$(day -10)  proof=TICKET-91
+certification "Cyber Essentials" $(day 200) number=EXAMPLE-1 issuer="Example Body" owner=anna proof=$W/papers/cyber-essentials.pdf
+certification "PCI attestation"  $(day -15) number=EXAMPLE-2 issuer="Example Assessor" owner=piotr proof=https://widgets.test/pci
+notapplicable iso27001 A.8.28 owner=anna reason="we write no safety critical software"
+obligation iso27001-surveillance last_done=$(day -500)
+obligation ce-cert last_done=$(day -100)
+waive GHSA-p6mc-m468-83gw $(day 60) package=lodash owner=anna reason="the affected function is not used"
+CONF
+
+say "backups: restic; the newest snapshot is five days old and holds only the data; the last restore test was long ago"
+echo 'orders 1..1000' > $W/data/orders.csv
+echo 'not-a-real-restic-password' > /etc/judged/restic.pass; chmod 600 /etc/judged/restic.pass
+restic -r /srv/backup --password-file /etc/judged/restic.pass init -q
+restic -r /srv/backup --password-file /etc/judged/restic.pass backup -q --time "$(date -d '5 days ago' '+%F %T')" $W/data
+
+say "the config: the full template (every option stated), then this company's lines"
+(cd /opt/judged-src && /opt/judged/bin/python -m judged config template) > $C
+cat >> $C <<CONF
+include $W/papers/papers.conf
+company regions=EU,PL,UK mail_domains=widgets.test
+dkim widgets.test selectors=s1
+tls  www.widgets.test
+tls  mail.widgets.test port=8443
+site www.widgets.test images=0
+site shop.widgets.test images=0
+domain iana.org
+gpg  homedir=$GNUPGHOME
+notify lead_days=30,14,7,1 via=apprise urls=json://127.0.0.1:9911
+secrets repos=$W/repos/* history=1 extra_terms=
+deps    projects=$W/repos/* deny=AGPL
+agents  enabled=1 repos=$W/repos/*
+flatpak enabled=0
+hardening enabled=1
+links     enabled=1 paths=$W/papers
+integrity enabled=1 paths=/etc/ssh baseline=/var/lib/judged/baseline.json
+backup    enabled=1 tool=restic repo=/srv/backup password_file=/etc/judged/restic.pass must_include=$W/data,/etc restore_tested=$(day -400)
+CONF

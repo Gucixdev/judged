@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# company - the whole tool on a made-up company server in a container (Debian, systemd, nginx, sshd, DNS, nftables, restic).
+# Needs the network: vulnerability, exploit and registration data are the real public ones. Evidence goes to ./evidence/DATE/,
+# EVIDENCE.md there lists every claim, the proof gathered without judged, and what judged said.
+set -euo pipefail
+cd "$(dirname "$0")"
+export TMPDIR="${TMPDIR:-/var/tmp}"
+OUT="$PWD/evidence/$(date +%F_%H%M%S)"; mkdir -p "$OUT"
+podman build -q -t judged-company -f tests/company/Containerfile . >/dev/null
+ID=$(podman run -d --systemd=always --cap-add=NET_ADMIN --hostname widgets-srv -v "$OUT:/out" judged-company)
+trap 'podman stop -t 5 "$ID" >/dev/null' EXIT                # stopped, not removed: look inside with `podman start` + `podman exec`
+podman exec "$ID" systemctl is-system-running --wait >/dev/null 2>&1 || true       # "degraded" is fine, still booting is not
+rc=0; podman exec "$ID" bash /opt/judged-src/tests/company/scenario 2>&1 | tee "$OUT/run.log" || rc=$?
+[ "$rc" = 0 ] || { echo "company: not every claim holds (or the run broke), see $OUT"; exit 1; }
+echo "company: evidence in $OUT (the stopped container $ID is yours to remove)"

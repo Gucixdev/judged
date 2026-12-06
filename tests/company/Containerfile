@@ -1,0 +1,11 @@
+# A made-up company server that is not the author's: Debian with systemd as PID 1 and the services judged looks at, all real.
+FROM docker.io/library/debian:trixie-slim
+ENV container=podman DEBIAN_FRONTEND=noninteractive
+# the package lists stay: judged reads their age and counts pending updates from them
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      systemd systemd-sysv dbus openssh-server openssh-client nftables nginx dnsmasq bind9-dnsutils git gnupg openssl curl \
+      ca-certificates sudo python3 python3-venv restic iproute2 procps util-linux
+RUN python3 -m venv /opt/judged && /opt/judged/bin/pip install --no-cache-dir apprise
+COPY . /opt/judged-src
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]
